@@ -11,7 +11,7 @@ const programme = 'Turing AI Scholars Programme';
 const courses = [
   {
     code: 'SC2500',
-    name: 'Probability and Statistical Inference',
+    name: 'Probability and Statistics',
     href: '/sc2500/',
     description: 'Model uncertainty, learn from samples, and make predictions from data. Work through the derivations, then test your intuition in three interactive experiments.'
   },
@@ -94,13 +94,13 @@ for (const file of (await readdir(input)).filter(name => name.endsWith('.md'))) 
   for (let i = 0; i < tokens.length; i++) {
     if (tokens[i].type !== 'heading_open') continue;
     const name = tokens[i + 1].content;
-    const id = slug(name);
+    const id = title === 'START HERE' && tokens[i].tag === 'h1' ? 'sc2500-probability-and-statistical-inference' : slug(name);
     if (!id || [...headings.values()].includes(id)) throw new Error('Duplicate heading in ' + title + ': ' + name);
     headings.set(name, id);
     tokens[i].attrSet('id', id);
   }
   const url = title === 'START HERE' ? sc2500.href : sc2500.href + 'notes/' + slug(title) + '/';
-  const label = title === 'START HERE' ? 'Start Here' : title;
+  const label = title === 'START HERE' ? sc2500.code + ' ' + sc2500.name : title;
   notes.set(title, { title, body, url, label, tokens, headings });
 }
 if (notes.size !== 41 || assets.length !== 25 || new Set([...notes.values()].map(note => note.url)).size !== notes.size) throw new Error('Unexpected content inventory');
@@ -155,7 +155,7 @@ function notebook(title, content, activeUrl, options = {}) {
       '<a href="' + course.href + '">' + course.code + '</a><span aria-hidden="true">/</span><span aria-current="page">' + escape(title) + '</span>') + '</nav>' : '';
   const outline = options.headings?.length ? '<aside class="outline" aria-label="On this page"><p>On this page</p><ul>' +
     options.headings.map(([label, id]) => '<li><a href="#' + id + '">' + escape(label) + '</a></li>').join('') + '</ul></aside>' : '';
-  return pageHead(title + ' · TAISP Notes', '<script src="/site.js" defer></script>' + (options.scripts || ''), options.math) +
+  return pageHead((options.pageTitle || title) + ' · TAISP Notes', '<script src="/site.js" defer></script>' + (options.scripts || ''), options.math) +
     '<body><a class="skip" href="#main">Skip to note</a><header class="site-head"><a class="brand" href="/">TAISP Notes</a>' +
     '<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Notes</button></header>' +
     '<div class="notebook' + (options.wide ? ' notebook-wide' : '') + '"><aside id="sidebar" aria-label="Note explorer"><label for="search">Search notes</label>' +
@@ -168,18 +168,9 @@ const formatByCourse = new Map([
   [sc2500, '<p>Semester 2 AY2025/26</p><ul><li>Monday tutorial</li><li>Wednesday in-person lecture</li><li>Three online multiple-choice quizzes</li><li>One final exam</li></ul>'],
   [sc1302, '<ul><li>Two essays</li><li>One quiz with multiple-choice and true/false questions. True/false answers require explanations.</li></ul>']
 ]);
-const discussionScript = '<script src="/comments.js" defer></script>';
-function courseDetails(course) {
+function courseFormat(course) {
   return '<section aria-labelledby="course-format"><h2 id="course-format">Course format</h2>' +
-    formatByCourse.get(course) + '</section>' +
-    '<section class="discussion" data-discussion="' + course.code.toLowerCase() + '" aria-labelledby="discussion">' +
-    '<h2 id="discussion">Discussion</h2><p class="discussion-availability">Discussion is unavailable unless comments are enabled.</p>' +
-    '<ol aria-label="Approved comments"></ol><p class="discussion-empty" hidden>No comments yet.</p>' +
-    '<form hidden><p>Comments appear after approval and are visible to anyone.</p>' +
-    '<label>Display name (optional)<input name="name" type="text" maxlength="60" autocomplete="nickname"></label>' +
-    '<label>Comment<textarea name="body" rows="4" maxlength="1200" required></textarea></label>' +
-    '<div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
-    '<button type="submit">Submit for approval</button></form><p role="status"></p></section>';
+    formatByCourse.get(course) + '</section>';
 }
 
 function courseIndex() {
@@ -205,7 +196,7 @@ const labContent = labSource.match(/<main id="main" class="wrap">([\s\S]*?)<\/ma
 if (!labContent) throw new Error('Missing lab content');
 await writeFile(join(out, labHref.slice(1), 'index.html'), notebook(
   'Probability Lab', '<div class="lab-content">' + labContent + '</div>', labHref,
-  {wide: true, scripts: '<link rel="icon" href="./lab.svg" type="image/svg+xml"><link rel="stylesheet" href="./lab.css"><script type="module" src="./lab.mjs"></script>'}
+  {wide: true, pageTitle: 'Probability Lab · ' + sc2500.code + ' ' + sc2500.name, scripts: '<link rel="icon" href="./lab.svg" type="image/svg+xml"><link rel="stylesheet" href="./lab.css"><script type="module" src="./lab.mjs"></script>'}
 ));
 await copyFile('_redirects', join(out, '_redirects'));
 for (const asset of assets) await copyFile(join(input, 'assets', asset), join(out, 'assets', asset));
@@ -214,17 +205,17 @@ await copyFile(join('node_modules', 'katex', 'LICENSE'), join(out, 'assets', 'ka
 await copyFile(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex.min.css'));
 await mkdir(join(out, 'assets', 'fonts'), { recursive: true });
 for (const font of await readdir(join(katexDist, 'fonts'))) await copyFile(join(katexDist, 'fonts', font), join(out, 'assets', 'fonts', font));
-for (const file of ['site.css', 'site.js', 'portal.js', 'comments.js']) await copyFile(file, join(out, file));
+for (const file of ['site.css', 'site.js', 'portal.js']) await copyFile(file, join(out, file));
 for (const note of all) {
   const folder = join(out, note.url.slice(1));
   await mkdir(folder, { recursive: true });
   const html = md.renderer.render(note.tokens, md.options, {});
   const isCourseHome = note === courseHome;
-  const details = isCourseHome ? courseDetails(sc2500) : '';
+  const details = isCourseHome ? courseFormat(sc2500) : '';
   const headings = [...note.headings].slice(1);
-  if (isCourseHome) headings.push(['Course format', 'course-format'], ['Discussion', 'discussion']);
+  if (isCourseHome) headings.push(['Course format', 'course-format']);
   await writeFile(join(folder, 'index.html'), notebook(note.label, '<article>' + html + details + '</article>', note.url, {
-    math: true, headings, scripts: isCourseHome ? discussionScript : ''
+    math: true, headings
   }));
 }
 
@@ -235,7 +226,7 @@ await writeFile(join(out, 'sc1302', 'index.html'), notebook('SC1302 Ethics', '<a
   '<h2>Review prompts</h2><ul><li>How do error theory and non-cognitivism differ on truth and falsity?</li>' +
   '<li>How do concerns about measurement and trust challenge utilitarianism?</li>' +
   '<li>How do the universalizability test and the principle of humanity apply to a proposed action?</li>' +
-  '<li>What makes a threshold hard to justify in non-absolute deontology?</li></ul>' + courseDetails(sc1302) + '</article>', sc1302.href, {scripts: discussionScript}));
+  '<li>What makes a threshold hard to justify in non-absolute deontology?</li></ul>' + courseFormat(sc1302) + '</article>', sc1302.href));
 
 for (const title of ethicsTitles) {
   const folder = join(out, ethicsUrl(title).slice(1));
@@ -284,7 +275,7 @@ const statsSearchEntries = all.map(note => ({
 }));
 await writeFile(join(out, sc2500.href.slice(1), 'search.json'), JSON.stringify(statsSearchEntries));
 otherSearchEntries.push({
-  title: 'Probability Lab', url: labHref, body: 'Bayes diagnostic testing prevalence binomial normal approximation posterior updating',
+  title: 'Probability Lab', url: labHref, body: sc2500.name + ' Bayes diagnostic testing prevalence binomial normal approximation posterior updating',
   headings: [
     {title: 'Base rates', id: 'base-rates'},
     {title: 'Binomial to normal', id: 'binomial-clt'},

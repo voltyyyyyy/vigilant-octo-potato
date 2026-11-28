@@ -1,7 +1,3 @@
 node_modules/
 .wrangler/
 dist/
-
-
-wrangler.d1.local.jsonc
-wrangler.d1.production.jsonc

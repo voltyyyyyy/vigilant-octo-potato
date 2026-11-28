@@ -1,4 +1,4 @@
-# SC2500: Probability and Statistical Inference
+# SC2500: Probability and Statistics
 
 
 ## Lecture sequence
