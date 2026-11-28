@@ -1,0 +1,1 @@
+{"name":"sc2500-workers","private":true,"type":"module","scripts":{"build":"node build.mjs","dev":"wrangler dev","check":"node verify.mjs","deploy":"wrangler deploy"},"dependencies":{"katex":"0.19.1","markdown-it":"15.0.3"},"devDependencies":{"node-html-parser":"9.0.7","wrangler":"4.169.0"}}
