@@ -56,7 +56,7 @@ The left panel uses the 100 g example to illustrate the normal update. The right
 
 At fixed observation noise, taking more readings gives the sample average more weight. At fixed sample size, sharpening the prior has the opposite effect. The posterior spread describes uncertainty about the mean, which is only one part of a future reading’s spread.
 
-Hold the two means apart in the [normal updating experiment](/labs/#posterior). Increase the sample size and watch the posterior move toward the sample mean and narrow.
+Hold the two means apart in the [normal updating experiment](/sc2500/labs/#posterior). Increase the sample size and watch the posterior move toward the sample mean and narrow.
 
 ## Connect this to
 

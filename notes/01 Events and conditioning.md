@@ -13,7 +13,7 @@ A test result comes back positive. To find out what it tells you, first list the
 
 Before calculating, say which group you are counting within. In a test problem, the group of people with the condition and the group of people who test positive can have very different sizes.
 
-Change the prevalence while holding test accuracy fixed in the [base rates experiment](/labs/#base-rates).
+Change the prevalence while holding test accuracy fixed in the [base rates experiment](/sc2500/labs/#base-rates).
 
 ## Where to go next
 

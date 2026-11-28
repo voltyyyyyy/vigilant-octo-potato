@@ -50,7 +50,7 @@ The five weights in increasing order of $q$ are $0,3/46,8/23,27/46,0$. If only t
 
 The balance can change even if the test stays the same. A rarer condition shrinks the true-positive stream, while even a small false-positive rate applied to a large group can dominate the positives.
 
-In the [base rates experiment](/labs/#base-rates), hold sensitivity and specificity fixed and lower prevalence. Watch the true-positive share of all positives change.
+In the [base rates experiment](/sc2500/labs/#base-rates), hold sensitivity and specificity fixed and lower prevalence. Watch the true-positive share of all positives change.
 
 ## Connect this to
 

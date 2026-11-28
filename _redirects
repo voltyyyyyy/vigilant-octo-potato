@@ -1,0 +1,5 @@
+/search.json /sc2500/search.json 301
+/labs /sc2500/labs/ 301
+/labs/ /sc2500/labs/ 301
+/labs/* /sc2500/labs/:splat 301
+/notes/* /sc2500/notes/:splat 301

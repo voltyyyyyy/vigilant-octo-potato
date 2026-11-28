@@ -61,7 +61,7 @@ Estimating the Poisson mean from the counts in three equal-sized tiles.
 
 Use the binomial mass when you can identify a fixed number of independent trials with a common success probability. A Poisson count can model arrivals by their expected count over an interval. The rare-event limit explains when the second model approximates the first.
 
-Compare an exact binomial tail with a continuous approximation in the [binomial-to-normal experiment](/labs/#binomial-clt).
+Compare an exact binomial tail with a continuous approximation in the [binomial-to-normal experiment](/sc2500/labs/#binomial-clt).
 
 ## Connect this to
 

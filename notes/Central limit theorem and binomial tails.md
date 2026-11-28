@@ -84,7 +84,7 @@ The approximation is generally better away from very rare tails and when both ex
 
 For a binomial count, a whole bar of width one represents each integer outcome. Include the full last bar for an inclusive tail by putting the normal cutoff at its outer half-integer edge. The exact binomial sum remains the reference when the count is small or very skewed.
 
-In the [binomial-to-normal experiment](/labs/#binomial-clt), keep the number of trials fixed and move the success probability away from one half. Compare the exact and corrected tail estimates.
+In the [binomial-to-normal experiment](/sc2500/labs/#binomial-clt), keep the number of trials fixed and move the success probability away from one half. Compare the exact and corrected tail estimates.
 
 ## Connect this to
 

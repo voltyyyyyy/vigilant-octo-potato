@@ -13,7 +13,7 @@ Run several batches of the same coin experiment. Each gives a slightly different
 
 For a binomial tail, start with the exact event and its integer cutoff. Compare an exact sum with a continuity-corrected normal approximation or with a bound whose assumptions you can check.
 
-Use the [binomial-to-normal experiment](/labs/#binomial-clt) to compare a small, skewed count with a larger, more balanced one.
+Use the [binomial-to-normal experiment](/sc2500/labs/#binomial-clt) to compare a small, skewed count with a larger, more balanced one.
 
 ## Where to go next
 

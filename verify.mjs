@@ -44,10 +44,13 @@ for (const [path, document] of docs) {
     links++;
   }
 }
-assert.equal(pages.length, 43);
+assert.equal(pages.length, 44);
+assert.equal(docs.get(join(root, 'index.html')).querySelector('.course-tile').getAttribute('href'), '/sc2500/');
+assert.equal(docs.get(join(root, 'sc2500', 'index.html')).querySelector('.breadcrumb a').getAttribute('href'), '/');
+assert.ok(docs.get(join(root, 'sc2500', 'labs', 'index.html')));
 assert.equal(diagrams.size, 25);
 assert.ok(math > 100);
-const index = JSON.parse(await readFile(join(root, 'search.json'), 'utf8'));
+const index = JSON.parse(await readFile(join(root, 'sc2500', 'search.json'), 'utf8'));
 assert.equal(index.length, 41);
 for (const note of index) {
   const document = docs.get(join(root, note.url, 'index.html'));

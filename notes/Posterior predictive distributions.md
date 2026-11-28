@@ -40,7 +40,7 @@ The normal MGF in [[The normal distribution]] and its uniqueness give $X_{\mathr
 
 A posterior interval for the mean and a predictive interval for a new reading answer different questions. In the normal example, the predictive variance adds measurement noise to the posterior variance of the mean.
 
-Use the [normal updating experiment](/labs/#posterior) to see how the posterior for the mean narrows with sample size. The predictive calculation above adds the observation variance to that remaining uncertainty.
+Use the [normal updating experiment](/sc2500/labs/#posterior) to see how the posterior for the mean narrows with sample size. The predictive calculation above adds the observation variance to that remaining uncertainty.
 
 ## Connect this to
 

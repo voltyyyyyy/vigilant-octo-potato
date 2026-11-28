@@ -12,7 +12,7 @@ A few readings pull your estimate of a mean away from an earlier expectation. Ho
 
 Compare the precision of the prior with the precision of the sample mean. Then distinguish the spread of the updated mean from the spread of a new observation.
 
-Change the prior spread and the sample size in the [normal updating experiment](/labs/#posterior) to see which moves the posterior more.
+Change the prior spread and the sample size in the [normal updating experiment](/sc2500/labs/#posterior) to see which moves the posterior more.
 
 ## Where to go next
 

@@ -1,6 +1,6 @@
 const search = document.querySelector('#search');
 const results = document.querySelector('#results');
-const navigation = document.querySelector('nav');
+const navigation = document.querySelector('#sidebar nav');
 const toggle = document.querySelector('#nav-toggle');
 const sidebar = document.querySelector('#sidebar');
 let index;
@@ -9,6 +9,7 @@ toggle.addEventListener('click', () => {
   const visible = sidebar.classList.toggle('open');
   toggle.setAttribute('aria-expanded', String(visible));
   if (visible) search.focus();
+  else toggle.focus();
 });
 sidebar.addEventListener('keydown', event => {
   if (event.key === 'Escape' && sidebar.classList.contains('open')) {
@@ -28,7 +29,7 @@ search.addEventListener('input', async () => {
   status.textContent = 'Searching…';
   results.append(status);
   try {
-    index ??= fetch('/search.json').then(response => {
+    index ??= fetch('/sc2500/search.json').then(response => {
       if (!response.ok) throw new Error('Search index unavailable');
       return response.json();
     }).catch(error => { index = undefined; throw error; });

@@ -1,11 +1,24 @@
-import { readFile, writeFile, mkdir, readdir, copyFile, cp } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile, writeFile, mkdir, readdir, copyFile, cp, lstat, rm } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import MarkdownIt from 'markdown-it';
 import katex from 'katex';
 
 const md = new MarkdownIt({ html: false });
 const input = 'notes';
 const out = 'dist';
+const programme = 'Turing AI Scholars Programme';
+const courses = [
+  {
+    code: 'SC2500',
+    name: 'Probability and Statistical Inference',
+    href: '/sc2500/',
+    description: 'Model uncertainty, learn from samples, and make predictions from data. Work through the derivations, then test your intuition in three interactive experiments.'
+  }
+];
+const [sc2500] = courses;
+const labHref = sc2500.href + 'labs/';
+
 const read = path => readFile(path, 'utf8');
 const escape = md.utils.escapeHtml;
 const slug = value => value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -80,7 +93,7 @@ for (const file of (await readdir(input)).filter(name => name.endsWith('.md'))) 
     headings.set(name, id);
     tokens[i].attrSet('id', id);
   }
-  const url = title === 'START HERE' ? '/' : '/notes/' + slug(title) + '/';
+  const url = title === 'START HERE' ? sc2500.href : sc2500.href + 'notes/' + slug(title) + '/';
   const label = title === 'START HERE' ? 'Start Here' : title;
   notes.set(title, { title, body, url, label, tokens, headings });
 }
@@ -97,7 +110,7 @@ if (lessons.length !== 8 || [...topicsByLesson.values()].flat().filter(Boolean).
 
 const navLink = (note, active) => '<a href="' + note.url + '"' + (note === active ? ' aria-current="page"' : '') + '>' + escape(note.label) + '</a>';
 function sidebar(active) {
-  return navLink(courseHome, active) + '<a href="/labs/">Probability Lab</a>' + lessons.map(lesson => {
+  return navLink(courseHome, active) + '<a href="' + labHref + '">Probability Lab</a>' + lessons.map(lesson => {
     const topics = topicsByLesson.get(lesson.title);
     const isOpen = active === lesson || topics.includes(active);
     return '<details' + (isOpen ? ' open' : '') + '><summary>' + escape(lesson.label) + '</summary><ul><li>' +
@@ -106,33 +119,73 @@ function sidebar(active) {
   }).join('');
 }
 
-function shell(title, content, active) {
+
+function pageHead(title, scripts = '', math = false) {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>' + escape(title) + ' · SC2500</title><link rel="stylesheet" href="/assets/katex.min.css"><link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script></head>' +
-    '<body><a class="skip" href="#main">Skip to content</a><header class="site-head"><a href="/" class="brand"><span>SC2500</span> Lecture Notes</a>' +
-    '<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Topics</button></header>' +
-    '<div class="layout"><aside id="sidebar"><label for="search">Search notes</label><input type="search" id="search" placeholder="Find a concept" autocomplete="off">' +
+    '<title>' + escape(title) + '</title><link rel="stylesheet" href="/site.css">' +
+    (math ? '<link rel="stylesheet" href="/assets/katex.min.css">' : '') + scripts + '</head>';
+}
+const portalBrand = '<a href="/" class="brand"><span>TAISP</span> Notes</a>';
+const skipLink = '<a class="skip" href="#main">Skip to content</a>';
+
+function courseShell(title, content, active) {
+  const crumbs = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Courses</a><span aria-hidden="true">/</span>' +
+    (active === courseHome ? '<span aria-current="page">' + sc2500.code + '</span>' :
+      '<a href="' + sc2500.href + '">' + sc2500.code + '</a><span aria-hidden="true">/</span><span aria-current="page">' + escape(title) + '</span>') + '</nav>';
+  return pageHead(title + ' · ' + sc2500.code + ' · TAISP Notes', '<script src="/site.js" defer></script>', true) +
+    '<body class="course-page">' + skipLink + '<header class="site-head">' + portalBrand +
+    '<div class="header-actions"><a href="' + sc2500.href + '" class="course-jump">' + sc2500.code + '</a>' +
+    '<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Topics</button></div></header>' +
+    '<div class="layout"><aside id="sidebar"><label for="search">Search ' + sc2500.code + '</label><input type="search" id="search" placeholder="Find a concept" autocomplete="off">' +
     '<div id="results" hidden aria-live="polite"></div><nav aria-label="Course topics">' + sidebar(active) + '</nav></aside>' +
-    '<main id="main">' + content + '</main></div></body></html>';
+    '<main id="main">' + crumbs + content + '</main></div></body></html>';
 }
 
+function portalShell(title, content, scripts = '') {
+  return pageHead(title + ' · TAISP Notes', scripts) + '<body class="portal">' + skipLink +
+    '<header class="site-head">' + portalBrand + '</header><main id="main" class="portal-main">' +
+    content + '</main><footer class="portal-foot">' + programme + '</footer></body></html>';
+}
+
+function courseIndex() {
+  const cards = courses.map(course => '<li><a class="course-tile" href="' + course.href +
+    '"><span class="course-code">' + escape(course.code) + '</span><h3>' + escape(course.name) +
+    '</h3><p>' + escape(course.description) + '</p><span class="tile-action">Open course <span aria-hidden="true">↗</span></span></a></li>').join('');
+  return portalShell('Courses', '<section class="portal-hero"><p class="programme">' + programme +
+    '</p><h1>TAISP Notes</h1><p>Lecture notes, worked examples, and interactive experiments.</p></section>' +
+    '<section aria-labelledby="courses"><h2 id="courses">Courses</h2><ul class="course-grid">' + cards + '</ul></section>',
+    '<script src="/portal.js" defer></script>');
+}
+const outputPath = resolve(out);
+if (outputPath !== join(dirname(fileURLToPath(import.meta.url)), 'dist')) {
+  throw new Error('Run this build from the project directory');
+}
+const outputItem = await lstat(outputPath).catch(error => {
+  if (error.code !== 'ENOENT') throw error;
+});
+if (outputItem && (!outputItem.isDirectory() || outputItem.isSymbolicLink())) {
+  throw new Error('Expected a regular dist directory');
+}
+if (outputItem) await rm(outputPath, { recursive: true });
 await mkdir(join(out, 'assets'), { recursive: true });
-await cp('labs', join(out, 'labs'), { recursive: true });
+await cp('labs', join(out, labHref.slice(1)), { recursive: true });
+await copyFile('_redirects', join(out, '_redirects'));
 for (const asset of assets) await copyFile(join(input, 'assets', asset), join(out, 'assets', asset));
 const katexDist = join('node_modules', 'katex', 'dist');
 await copyFile(join('node_modules', 'katex', 'LICENSE'), join(out, 'assets', 'katex-license.txt'));
 await copyFile(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex.min.css'));
 await mkdir(join(out, 'assets', 'fonts'), { recursive: true });
 for (const font of await readdir(join(katexDist, 'fonts'))) await copyFile(join(katexDist, 'fonts', font), join(out, 'assets', 'fonts', font));
-for (const file of ['site.css', 'site.js']) await copyFile(file, join(out, file));
+for (const file of ['site.css', 'site.js', 'portal.js']) await copyFile(file, join(out, file));
 for (const note of all) {
   const folder = join(out, note.url.slice(1));
   await mkdir(folder, { recursive: true });
   const html = md.renderer.render(note.tokens, md.options, {});
-  await writeFile(join(folder, 'index.html'), shell(note.label, '<article>' + html + '</article>', note));
+  await writeFile(join(folder, 'index.html'), courseShell(note.label, '<article>' + html + '</article>', note));
 }
-await writeFile(join(out, '404.html'), shell('Page not found', '<h1>Page not found</h1><p><a href="/">Return to Start Here</a>.</p>'));
-await writeFile(join(out, 'search.json'), JSON.stringify(all.map(note => ({
+await writeFile(join(out, 'index.html'), courseIndex());
+await writeFile(join(out, '404.html'), portalShell('Page not found', '<h1>Page not found</h1><p><a href="/">Return to TAISP Notes courses</a>.</p>'));
+await writeFile(join(out, sc2500.href.slice(1), 'search.json'), JSON.stringify(all.map(note => ({
   title: note.label, url: note.url,
   headings: [...note.headings].map(([title, id]) => ({ title, id })),
   body: note.body.replace(/\$\$[\s\S]*?\$\$/g, ' ').replace(/\$[^$\n]*\$/g, ' ').replace(/\[\[([^|\]\n]+\|)?([^\]\n]+)\]\]/g, '$2')
