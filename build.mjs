@@ -163,6 +163,25 @@ function notebook(title, content, activeUrl, options = {}) {
     '<nav aria-label="Note folders">' + sidebar(activeUrl) + '</nav></aside><main id="main">' + crumbs + content + '</main>' + outline + '</div></body></html>';
 }
 
+
+const formatByCourse = new Map([
+  [sc2500, '<p>Semester 2 AY2025/26</p><ul><li>Monday tutorial</li><li>Wednesday in-person lecture</li><li>Three online multiple-choice quizzes</li><li>One final exam</li></ul>'],
+  [sc1302, '<ul><li>Two essays</li><li>One quiz with multiple-choice and true/false questions. True/false answers require explanations.</li></ul>']
+]);
+const discussionScript = '<script src="/comments.js" defer></script>';
+function courseDetails(course) {
+  return '<section aria-labelledby="course-format"><h2 id="course-format">Course format</h2>' +
+    formatByCourse.get(course) + '</section>' +
+    '<section class="discussion" data-discussion="' + course.code.toLowerCase() + '" aria-labelledby="discussion">' +
+    '<h2 id="discussion">Discussion</h2><p class="discussion-availability">Discussion is unavailable unless comments are enabled.</p>' +
+    '<ol aria-label="Approved comments"></ol><p class="discussion-empty" hidden>No comments yet.</p>' +
+    '<form hidden><p>Comments appear after approval and are visible to anyone.</p>' +
+    '<label>Display name (optional)<input name="name" type="text" maxlength="60" autocomplete="nickname"></label>' +
+    '<label>Comment<textarea name="body" rows="4" maxlength="1200" required></textarea></label>' +
+    '<div hidden><input name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
+    '<button type="submit">Submit for approval</button></form><p role="status"></p></section>';
+}
+
 function courseIndex() {
   const pinned = courses.map(course => '<li><a class="course-tile" href="' + course.href + '">' + course.code + ' · ' + escape(course.name) + '</a></li>').join('');
   return notebook('Start Here', '<article><h1>Start Here</h1><p>Turing AI Scholars Programme</p><h2>Courses</h2><ul>' + pinned + '</ul></article>',
@@ -195,12 +214,18 @@ await copyFile(join('node_modules', 'katex', 'LICENSE'), join(out, 'assets', 'ka
 await copyFile(join(katexDist, 'katex.min.css'), join(out, 'assets', 'katex.min.css'));
 await mkdir(join(out, 'assets', 'fonts'), { recursive: true });
 for (const font of await readdir(join(katexDist, 'fonts'))) await copyFile(join(katexDist, 'fonts', font), join(out, 'assets', 'fonts', font));
-for (const file of ['site.css', 'site.js', 'portal.js']) await copyFile(file, join(out, file));
+for (const file of ['site.css', 'site.js', 'portal.js', 'comments.js']) await copyFile(file, join(out, file));
 for (const note of all) {
   const folder = join(out, note.url.slice(1));
   await mkdir(folder, { recursive: true });
   const html = md.renderer.render(note.tokens, md.options, {});
-  await writeFile(join(folder, 'index.html'), notebook(note.label, '<article>' + html + '</article>', note.url, { math: true, headings: [...note.headings].slice(1) }));
+  const isCourseHome = note === courseHome;
+  const details = isCourseHome ? courseDetails(sc2500) : '';
+  const headings = [...note.headings].slice(1);
+  if (isCourseHome) headings.push(['Course format', 'course-format'], ['Discussion', 'discussion']);
+  await writeFile(join(folder, 'index.html'), notebook(note.label, '<article>' + html + details + '</article>', note.url, {
+    math: true, headings, scripts: isCourseHome ? discussionScript : ''
+  }));
 }
 
 const otherSearchEntries = [];
@@ -210,7 +235,7 @@ await writeFile(join(out, 'sc1302', 'index.html'), notebook('SC1302 Ethics', '<a
   '<h2>Review prompts</h2><ul><li>How do error theory and non-cognitivism differ on truth and falsity?</li>' +
   '<li>How do concerns about measurement and trust challenge utilitarianism?</li>' +
   '<li>How do the universalizability test and the principle of humanity apply to a proposed action?</li>' +
-  '<li>What makes a threshold hard to justify in non-absolute deontology?</li></ul></article>', sc1302.href));
+  '<li>What makes a threshold hard to justify in non-absolute deontology?</li></ul>' + courseDetails(sc1302) + '</article>', sc1302.href, {scripts: discussionScript}));
 
 for (const title of ethicsTitles) {
   const folder = join(out, ethicsUrl(title).slice(1));
