@@ -26,9 +26,12 @@ for (const [path, document] of docs) {
   math += document.querySelectorAll('.katex').length;
   for (const node of document.querySelectorAll('a[href],img[src],link[href],script[src]')) {
     const url = node.getAttribute('href') ?? node.getAttribute('src');
-    assert.match(url, /^(\/|#)/);
-    const [pathname, fragment] = url.split('#');
-    const target = pathname ? join(root, pathname, pathname.endsWith('/') ? 'index.html' : '') : path;
+    const pagePath = '/' + path.slice(root.length + 1).replaceAll('\\', '/');
+    const destination = new URL(url, new URL(pagePath, 'https://sc2500.invalid'));
+    assert.equal(destination.origin, 'https://sc2500.invalid', path + ' ' + url);
+    const pathname = decodeURIComponent(destination.pathname);
+    const fragment = decodeURIComponent(destination.hash.slice(1));
+    const target = join(root, pathname, pathname.endsWith('/') ? 'index.html' : '');
     assert.ok((await stat(target)).isFile(), path + ' ' + url);
     if (fragment) {
       assert.ok(docs.get(target)?.querySelector('#' + fragment), path + ' ' + url);
@@ -41,7 +44,7 @@ for (const [path, document] of docs) {
     links++;
   }
 }
-assert.equal(pages.length, 42);
+assert.equal(pages.length, 43);
 assert.equal(diagrams.size, 25);
 assert.ok(math > 100);
 const index = JSON.parse(await readFile(join(root, 'search.json'), 'utf8'));

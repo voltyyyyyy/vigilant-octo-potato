@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Completing the square shows how prior precision and data precision add. Precision is inverse variance.
 
+The example starts with a prior centered at 100 g and then receives a sample average. The updated center should lean toward whichever represents the more precise measurement of the mean. In the algebra, the coefficient of the squared term records how strongly each information source penalizes moving away from its preferred center.
+
 ## Explanation and derivation
 
 Suppose $\mu\sim\mathcal{N}(\mu_0,\tau_0^2)$ and, given $\mu$, the $X_i$ are independent $\mathcal{N}(\mu,\sigma^2)$ with known $\sigma^2$. Multiplying the likelihood by the prior gives
@@ -51,6 +53,10 @@ The posterior shifts toward the observed average and has smaller variance than t
 ![Figure: posterior](assets/fig-posterior.svg)
 
 The left panel uses the 100 g example to illustrate the normal update. The right panel compares two priors with the same mean and different strength.
+
+At fixed observation noise, taking more readings gives the sample average more weight. At fixed sample size, sharpening the prior has the opposite effect. The posterior spread describes uncertainty about the mean, which is only one part of a future reading’s spread.
+
+Hold the two means apart in the [normal updating experiment](/labs/#posterior). Increase the sample size and watch the posterior move toward the sample mean and narrow.
 
 ## Connect this to
 

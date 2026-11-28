@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Independence and bounded ranges give an exponential bound; it is a guarantee, not a normal approximation.
 
+A single observation from a bounded scale has a fixed maximum influence on the average. If many independent observations move the average far upward, enough of them have to pull in that direction together. Exponentiating the sum lets the proof count that unlikely combination through a product.
+
 ## Explanation and derivation
 
 Bounded observations allow faster-decaying guarantees. If the $X_i$ are independent and $a_i\le X_i\le b_i$, write $V=\sum_i(b_i-a_i)^2$. For $V>0$ and $t>0$,
@@ -46,6 +48,8 @@ $$
 $$
 
 Differentiating the exponent gives $-nt+sV/4=0$, so $s=4nt/V$ minimizes it. Substitution gives $-4n^2t^2/V+2n^2t^2/V=-2n^2t^2/V$. Applying the same argument to $-X_i$ keeps the widths $b_i-a_i$ and bounds the lower tail. Adding yields the two-sided inequality.
+
+Use this finite-sample guarantee when the observations are independent and their ranges are known. It gives a ceiling on the tail probability. For an estimate of the actual tail in a suitable setting, compare with the CLT or the exact model.
 
 ## Connect this to
 

@@ -12,6 +12,8 @@ aliases: ["Gaussian", "Standard normal"]
 > [!tip] Key idea
 > Standardizing translates and rescales a normal variable into the standard normal. An affine transformation of a normal variable remains normal.
 
+If two Gaussian measurements use different units or have different spreads, the same raw gap can represent very different departures from their means. Subtracting each mean locates its center, and dividing by its standard deviation measures the gap in comparable units. Both models can then use the same standard normal areas.
+
 ## Explanation and derivation
 
 For mean parameter $\mu$ and scale $\sigma>0$, the Gaussian density is proportional to a bell-shaped kernel $q(x)=e^{-(x-\mu)^2/(2\sigma^2)}$. In general, a nonnegative kernel $q$ with finite positive integral defines $f=q/Z$, $Z=\int q$, so $\int f=1$. Two kernels proportional by a positive constant give the same normalized density.
@@ -82,6 +84,8 @@ Thus the new mean is $a\mu+b$ and the new variance is $a^2\sigma^2$. When $a=0$,
 ![Figure: affine normal](assets/fig-affine-normal.svg)
 
 An affine transform stretches by $a$ and shifts by $b$. The curves compare $X\sim\mathcal{N}(0,1)$ and $Y=1.6X+2$.
+
+The normalizing constant makes the total area one. Standardization lets you reuse the same CDF while the affine transformation rule keeps track of what happens when you return to the original units.
 
 ## Connect this to
 

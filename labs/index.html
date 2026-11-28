@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Three interactive experiments for SC2500 probability and statistical inference.">
+<title>Probability Lab · SC2500</title><link rel="icon" href="./lab.svg" type="image/svg+xml"><link rel="stylesheet" href="./lab.css">
+<script type="module" src="./lab.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to experiments</a>
+<header class="header"><div class="wrap bar"><a class="brand" href="../">SC2500</a><span class="bar-note">PROBABILITY &amp; INFERENCE</span><a class="back" href="../">Course notes ↗</a></div></header>
+<main id="main" class="wrap">
+<div class="intro">
+  <div><p class="eyebrow"><span></span> Interactive study companion</p>
+  <h1>Probability <em>Lab</em></h1>
+  <p class="lede">Change an assumption. Predict what will happen. Then see where the probability moves.</p></div>
+  <nav aria-label="Experiments"><a href="#base-rates"><small>01</small> Base rates <span>↘</span></a><a href="#binomial-clt"><small>02</small> Binomial to normal <span>↘</span></a><a href="#posterior"><small>03</small> Bayesian updating <span>↘</span></a></nav>
+</div>
+<noscript><p class="no-js">Enable JavaScript to move the controls. The questions and explanations below can still be read.</p></noscript>
+
+<section class="experiment" id="base-rates" aria-labelledby="base-title">
+  <div class="exp-heading"><span class="number" aria-hidden="true">01</span><div><p class="eyebrow">Bayes’ rule · Diagnostic testing</p><h2 id="base-title">Why a positive test can mislead</h2><p>Suppose a test has 95% sensitivity. How often is a person with a positive result actually in the condition group?</p></div></div>
+  <div class="bench" id="bayes-demo">
+    <form class="controls" id="bayes-controls">
+      <h3>Set the population and test</h3>
+      <label class="control" for="prevalence"><span>Prevalence</span><output id="prevalence-value" for="prevalence">1%</output></label>
+      <input id="prevalence" type="range" min="0" max="50" step="0.1" value="1">
+      <label class="control" for="sensitivity"><span>Sensitivity</span><output id="sensitivity-value" for="sensitivity">95%</output></label>
+      <input id="sensitivity" type="range" min="50" max="100" step="1" value="95">
+      <label class="control" for="specificity"><span>Specificity</span><output id="specificity-value" for="specificity">98%</output></label>
+      <input id="specificity" type="range" min="50" max="100" step="1" value="98">
+      <div class="actions"><button type="button" data-bayes-preset="rare">Rare condition</button><button type="button" data-bayes-preset="common">Common condition</button><button type="reset" class="quiet">Reset</button></div>
+    </form>
+    <div class="results">
+      <dl class="metrics">
+        <div><dt>P(condition | positive)</dt><dd id="bayes-posterior">32.4%</dd></div>
+        <div><dt>Expected positive results</dt><dd id="bayes-positive">293</dd></div>
+      </dl>
+      <figure>
+        <figcaption>Among positive results</figcaption>
+        <div class="split" id="bayes-split" aria-hidden="true"><span class="true-pos"></span><span class="false-pos"></span></div>
+        <p id="bayes-split-label" class="sr-only">95 true positives and 198 false positives.</p>
+        <div class="legend"><span><i class="swatch teal"></i> True positive</span><span><i class="swatch amber"></i> False positive</span></div>
+      </figure>
+      <table class="cohort"><caption>Expected counts in 10,000 people (not simulated)</caption>
+      <thead><tr><th scope="col">Group</th><th scope="col">Positive</th><th scope="col">Negative</th></tr></thead>
+      <tbody><tr><th scope="row">Condition</th><td id="true-positive">95</td><td id="false-negative">5</td></tr>
+      <tr><th scope="row">No condition</th><td id="false-positive">198</td><td id="true-negative">9,702</td></tr></tbody></table>
+      <p class="formula" id="bayes-formula">95 ÷ (95 + 198) ≈ 32.4%</p>
+    </div>
+  </div>
+  <details class="prompt"><summary>Predict, then check: Would a more common condition change the interpretation?</summary><p>Try the common-condition preset. The test itself stays the same, but there are more true positives relative to false positives. At 10% prevalence the expected positive group is 950 true positives plus 180 false positives, so the posterior increases to about 84.1%.</p><p>The numerator is prevalence × sensitivity. The denominator adds the false-positive route, (1 − prevalence) × (1 − specificity). When neither route can produce a positive, the conditional probability is undefined.</p></details>
+</section>
+
+<section class="experiment" id="binomial-clt" aria-labelledby="binom-title">
+  <div class="exp-heading"><span class="number" aria-hidden="true">02</span><div><p class="eyebrow">Binomial distribution · Normal approximation</p><h2 id="binom-title">When does a bell curve fit?</h2><p>Compare the exact number of successes in independent trials with a normal approximation. Test small samples and skewed probabilities.</p></div></div>
+  <div class="bench">
+    <form class="controls" id="binom-controls">
+      <h3>Set the trials</h3>
+      <label class="control" for="trials"><span>Number of trials, <var>n</var></span><output for="trials" id="trials-value">30</output></label>
+      <input id="trials" type="range" min="4" max="120" step="1" value="30">
+      <label class="control" for="success"><span>Success probability, <var>p</var></span><output for="success" id="success-value">0.50</output></label>
+      <input id="success" type="range" min="0.01" max="0.99" step="0.01" value="0.5">
+      <label class="control" for="threshold"><span>Tail threshold, <var>k</var></span><output for="threshold" id="threshold-value">19</output></label>
+      <input id="threshold" type="range" min="0" max="30" step="1" value="19">
+      <div class="actions"><button type="button" data-binom-preset="skewed">Skewed</button><button type="button" data-binom-preset="bell">Many trials</button><button type="reset" class="quiet">Reset</button></div>
+    </form>
+    <div class="results">
+      <dl class="metrics">
+        <div><dt>Exact P(X ≥ k)</dt><dd id="binom-exact">10.02%</dd></div>
+        <div><dt>Normal approximation</dt><dd id="binom-approx">10.06%</dd></div>
+      </dl>
+      <figure><figcaption>Probability per integer count</figcaption>
+        <svg role="img" aria-labelledby="binom-plot-title binom-plot-desc" viewBox="0 0 560 238" id="binom-plot" class="plot">
+        <title id="binom-plot-title">Exact binomial probabilities and continuity-corrected normal bins</title><desc id="binom-plot-desc"></desc><g></g></svg>
+        <div class="legend"><span><i class="swatch soft"></i> Exact mass</span><span><i class="swatch teal"></i> Exact tail</span><span><i class="line amber"></i> Normal bin areas</span></div>
+      </figure>
+      <p id="binom-detail" class="formula"></p>
+    </div>
+  </div>
+  <details class="prompt"><summary>Predict, then check: Is increasing n enough for a good approximation?</summary><p>Not by itself. Try the skewed preset and increase <var>n</var> with <var>p</var> held fixed. A common guideline is to look for both <var>np</var> and <var>n</var>(1 − <var>p</var>) to be reasonably large. The coloured tail bars are exact integer masses. The dashed line connects the probability areas of the matching unit-width normal bins, not the values of a density at the integers.</p><p>To approximate P(X ≥ k), include the entire bin around <var>k</var>: use the normal probability to the right of <var>k</var> − 0.5. The approximating normal can also put mass outside the binomial support, especially in the skewed cases.</p></details>
+</section>
+
+<section class="experiment" id="posterior" aria-labelledby="normal-title">
+  <div class="exp-heading"><span class="number" aria-hidden="true">03</span><div><p class="eyebrow">Bayesian inference · Normal–normal update</p><h2 id="normal-title">How does data pull the prior?</h2><p>Estimate an unknown mean with a normal prior. See what happens when the sample mean disagrees with the prior, and when the sample becomes more precise.</p></div></div>
+  <div class="bench">
+    <form class="controls" id="normal-controls">
+      <h3>Set the prior and sample</h3>
+      <label class="control" for="prior-mean"><span>Prior mean</span><output for="prior-mean" id="prior-mean-value">0.0</output></label>
+      <input id="prior-mean" type="range" min="-4" max="4" step="0.1" value="0">
+      <label class="control" for="prior-sd"><span>Prior SD</span><output for="prior-sd" id="prior-sd-value">2.0</output></label>
+      <input id="prior-sd" type="range" min="0.2" max="4" step="0.1" value="2">
+      <label class="control" for="sample-mean"><span>Sample mean</span><output for="sample-mean" id="sample-mean-value">3.0</output></label>
+      <input id="sample-mean" type="range" min="-4" max="4" step="0.1" value="3">
+      <label class="control" for="sample-n"><span>Sample size, <var>n</var></span><output for="sample-n" id="sample-n-value">4</output></label>
+      <input id="sample-n" type="range" min="1" max="50" step="1" value="4">
+      <label class="control" for="sample-sd"><span>Known observation SD</span><output for="sample-sd" id="sample-sd-value">2.0</output></label>
+      <input id="sample-sd" type="range" min="0.5" max="5" step="0.1" value="2">
+      <div class="actions"><button type="button" data-normal-preset="strong">Strong prior</button><button type="button" data-normal-preset="informative">More data</button><button type="reset" class="quiet">Reset</button></div>
+    </form>
+    <div class="results">
+      <dl class="metrics">
+        <div><dt>Posterior mean</dt><dd id="normal-mean">2.40</dd></div>
+        <div><dt>Posterior SD</dt><dd id="normal-sd">0.89</dd></div>
+      </dl>
+      <figure><figcaption>Density over the unknown mean</figcaption>
+        <svg role="img" aria-labelledby="normal-plot-title normal-plot-desc" viewBox="0 0 560 238" id="normal-plot" class="plot">
+        <title id="normal-plot-title">Prior, normalized likelihood, and posterior for the unknown mean</title><desc id="normal-plot-desc"></desc><g></g></svg>
+        <div class="legend"><span><i class="line slate"></i> Prior</span><span><i class="line amber"></i> Normalized likelihood</span><span><i class="line teal"></i> Posterior</span></div>
+      </figure>
+      <p id="normal-detail" class="formula"></p>
+      <p class="note">The likelihood is drawn as a density over possible means after rescaling its area to one. It is not the posterior.</p>
+    </div>
+  </div>
+  <details class="prompt"><summary>Predict, then check: Which value will the posterior mean move toward?</summary><p>With a strong prior and noisy data, it stays close to the prior mean. Increase <var>n</var> with the sample mean unchanged: the data precision grows, so the posterior moves toward the sample mean and becomes narrower.</p><p>Each precision is the inverse of a variance. The prior precision and data precision add; the posterior mean is the two means weighted by their respective precisions. For <var>n</var> independent measurements with known observation SD <var>σ</var>, the sample-mean variance is σ² / <var>n</var>, so the data precision is <var>n</var> / σ².</p></details>
+</section>
+
+<footer class="footer"><a href="#main">Back to top ↑</a><span>SC2500 · Probability Lab</span></footer>
+</main>
+</body>
+</html>

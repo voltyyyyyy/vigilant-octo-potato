@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Estimating the mean from the same data lowers the expected residual sum of squares. The n − 1 correction restores unbiasedness in the stated sampling model.
 
+The average of a data set is chosen from those very points, so it automatically fits them better in squared distance than the unknown population mean does. To estimate population spread from the fitted residuals, find how much of the expected sum of squares went into moving the center.
+
 ## Explanation and derivation
 
 If $\mu$ were known, $n^{-1}\sum_i(X_i-\mu)^2$ would be unbiased for $\sigma^2$. Centering at the fitted mean reduces the sum of squares. Write $u_i=X_i-\mu$ and $d=\bar X_n-\mu$, so $\sum_i u_i=nd$. Expanding yields
@@ -35,6 +37,8 @@ $$
 $$
 
 Apply the integrable weak law in [[Sample averages and the weak law#Integrable observations|Sample averages and the weak law]] to $X_i$ and $X_i^2$. The continuous mapping rule gives convergence in probability to $\mathbb{E}[X^2]-\mu^2=\sigma^2$. The corrected estimator multiplies this expression by $n/(n-1)\to1$, so it has the same limit.
+
+Dividing by the sample size describes the average squared distance of the observed points from their own center. Under the stated sampling assumptions, dividing the same residual sum by one less estimates population variance without bias.
 
 ## Connect this to
 

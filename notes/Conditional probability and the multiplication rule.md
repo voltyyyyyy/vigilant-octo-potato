@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Conditioning on B keeps the overlap with B and divides by the probability of B. Check that the denominator is positive.
 
+Imagine marking every outcome where B occurs. Once you learn B happened, those marked outcomes form the whole population for your next question. Within that population, A succeeds only on the overlap. Dividing by the weight of B puts the surviving possibilities back on a total scale of one.
+
 ## Explanation and derivation
 
 Learning that $B$ occurred restricts possible outcomes to $B$. Divide by its probability to rescale the restricted space to total mass one.
@@ -52,6 +54,8 @@ $$
 $$
 
 when the conditioning events have positive probability.
+
+Choose the denominator by reading the phrase after “given.” For a sequence of events, the multiplication rule reverses the normalization at each stage, turning a chance within the surviving group into its contribution to the full population.
 
 ## Connect this to
 

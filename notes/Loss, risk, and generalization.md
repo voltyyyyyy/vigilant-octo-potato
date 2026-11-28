@@ -12,6 +12,8 @@ aliases: ["Generalization", "Empirical risk"]
 > [!tip] Key idea
 > A guarantee for one fixed classifier differs from a guarantee that stays valid after choosing a classifier on the same sample.
 
+Two spam filters can tie on a batch of messages and behave differently tomorrow. The observed average loss comes from one sample, while population risk averages over all future draws from the model. If you try many filters on that same batch, an unusually lucky one can win even when its true risk is higher.
+
 ## Explanation and derivation
 
 For numerical prediction, loss can be squared error $\ell(h(x),y)=(h(x)-y)^2$. For classification, zero–one loss is $\mathbf{1}_{\{h(x)\ne y\}}$. The *population risk* is the expected loss of a fresh pair from the same law. To estimate it, average observed losses.
@@ -67,6 +69,8 @@ L(\widehat h)
 $$
 
 The first and last steps use the uniform gap. The middle step follows from the choice of $\widehat h$.
+
+Use the fixed-rule concentration argument when the rule is chosen independently of the evaluation sample. If the same sample selects a rule from a finite class, control all the candidates together so the guarantee applies to the one selected.
 
 ## Connect this to
 

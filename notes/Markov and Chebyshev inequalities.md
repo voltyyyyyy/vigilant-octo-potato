@@ -12,6 +12,8 @@ aliases: ["Chebyshev", "Markov"]
 > [!tip] Key idea
 > Markov controls a nonnegative random variable using its mean. Chebyshev applies Markov to the squared deviation from the mean.
 
+If a nonnegative quantity has a small average, there is only so much probability it can place on very large values. Every outcome above the threshold already contributes at least the threshold. For a two-sided question about missing the mean, squared deviations make departures in either direction count the same way.
+
 ## Explanation and derivation
 
 A concentration inequality bounds the chance of a large deviation. Since $\{|X-\mathbb{E}[X]|<t\}$ is the complement of $\{|X-\mathbb{E}[X]|\ge t\}$, subtracting an upper bound $c$ from one gives
@@ -38,6 +40,8 @@ $$
 $$
 
 A lower bound on the central event follows by taking complements. The original $X$ in Chebyshev may take negative values because Markov acts on the square.
+
+Use Markov with a nonnegative quantity and a known mean. Use Chebyshev when you have a finite variance and want a guarantee about distance from the mean. The resulting number is an upper limit, so the actual tail can be much smaller.
 
 ## Connect this to
 

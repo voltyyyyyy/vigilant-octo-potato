@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > When an MGF exists near zero, its derivatives give moments. The MGF of a sum factors into a product for independent summands.
 
+Suppose you know the distribution of each of several independent counts, but you need the distribution of their total. Directly adding probabilities means accounting for every combination that reaches the same total. Exponentiation turns that sum into a product before you average, and independence then separates the factors.
+
 ## Explanation and derivation
 
 The moment-generating function packages moments into one function.
@@ -38,6 +40,8 @@ M_X''(t)&=\bigl(\lambda e^t+\lambda^2e^{2t}\bigr)M_X(t).
 $$
 
 Therefore $\mathbb{E}[X]=\lambda$, $\mathbb{E}[X^2]=\lambda+\lambda^2$, and $\operatorname{Var}(X)=\lambda$.
+
+The derivatives recover moments, and equality of MGFs on a neighborhood of zero can identify a distribution. Check existence near zero before using either argument.
 
 ## Connect this to
 

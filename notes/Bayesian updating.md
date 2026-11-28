@@ -12,6 +12,8 @@ aliases: ["Posterior", "Prior"]
 > [!tip] Key idea
 > Multiply prior by likelihood and normalize over the parameter. The denominator is the marginal likelihood, not a fitted-parameter likelihood.
 
+Take the same data to two analysts who begin with different beliefs about a parameter. They can agree on how each candidate predicts the data while still ending with different conclusions. Multiplication updates the relative support of each candidate, and the denominator makes the resulting total probability one.
+
 ## Explanation and derivation
 
 Bayes' rule for events extends to densities. Start with a prior density $\pi(\theta)$ for an unknown parameter, and a sampling density $p(x\mid\theta)$. The joint density for $\theta$ and the conditionally i.i.d.\ sample $D=(x_1,\ldots,x_n)$ is $\pi(\theta)p(D\mid\theta)=\pi(\theta)\prod_i p(x_i\mid\theta)$. Integrating this joint density over a dummy parameter $u$ gives the marginal density $p(D)=\int\pi(u)\prod_i p(x_i\mid u)\,\mathrm{d} u$. Divide the joint by this positive marginal, as in [[Conditional distributions and independence#Conditional densities|Conditional distributions and independence]], to get
@@ -32,6 +34,8 @@ $$
 $$
 
 When the prior is positive and its log contributes negligibly compared with a well-behaved, identifying log likelihood, MAP and MLE can approach the same parameter. Such convergence depends on the model and prior.
+
+The likelihood treats the observations as fixed and compares parameter values. The posterior is a distribution over those values after incorporating the prior, so its spread describes what remains uncertain about the parameter.
 
 ## Connect this to
 

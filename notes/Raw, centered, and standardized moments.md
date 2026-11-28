@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Raw moments use powers of X; centered moments use deviations from the mean. Standardizing also divides by a nonzero scale.
 
+Compare the two sets of readings below. Both balance at 15, but one has readings on either side while the other always reads 15. Subtracting 15 makes the comparison about distance from a shared center. Dividing by a positive standard deviation lets you ask how many standard deviations away a reading is.
+
 ## Explanation and derivation
 
 The $k$th raw moment is $\mu_k=\mathbb{E}[X^k]$, whenever it exists. The first is the mean. The $k$th central moment is $\mathbb{E}[(X-\mu)^k]$. The second is variance. Dividing by $\sigma^k$, for $\sigma>0$, gives moments of the standardized variable. The third standardized moment is skewness and the fourth is kurtosis using the unadjusted convention. Replace the expectation by $n^{-1}\sum_i$ for empirical moments, and use $\bar x$ to center empirical observations.
@@ -23,6 +25,8 @@ Four copies of 15 give mean $4(15)/4=15$ and raw second moment $4(15^2)/4=225$. 
 ![Figure: moment dots](assets/fig-moment-dots.svg)
 
 The dot plots compare two equally weighted samples with the same mean and different spread.
+
+Raw moments preserve information about the original origin. Centered moments describe deviations from the mean. Standardized moments compare shape on a common scale, provided the spread is positive and the moment exists.
 
 ## Connect this to
 

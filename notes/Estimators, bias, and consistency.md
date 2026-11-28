@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > An estimator is random before observing the sample. Unbiasedness concerns its expectation at a fixed sample size; consistency concerns convergence as sample size grows.
 
+Suppose you use today’s sample proportion to estimate an unknown success rate. Tomorrow’s equally sized sample gives a different estimate by the same rule. To discuss bias, imagine repeating today’s sample size. To discuss consistency, imagine increasing the size and checking how often the rule misses the target.
+
 ## Explanation and derivation
 
 A data-generating process defines a distribution $P$, and repeated observations expose only a finite sample $X_1,\ldots,X_n$. Inference goes from those observations back toward an unknown feature of $P$, such as its mean, or toward a fitted PMF or density in a model family $\{p_\theta:\theta\in\Theta\}$.
@@ -23,6 +25,8 @@ An estimator $T=\widehat\theta(X_1,\ldots,X_n)$ is a function of the random samp
 Teal estimates are centered at the true parameter. Plum estimates are centered to its right. The vertically jittered dots represent repeated samples.
 
 Under the independent-sampling assumptions of [[Sample averages and the weak law]], the sample mean is unbiased for $\mu$, its variance is $\sigma^2/n$, and it is consistent by the weak law derived there. For Bernoulli data use the mean $p$ derived in [[Binomial and Poisson counts]]. The sample mean counts the ones and divides by $n$, so it is the sample proportion. For Poisson data the mean is $\lambda$ by [[Moment-generating functions]], so the mean count estimates $\lambda$.
+
+Bias measures systematic error at a given size. Even a rule centered correctly can vary widely, and consistency describes how the whole sampling distribution concentrates as sample size grows.
 
 ## Connect this to
 

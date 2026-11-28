@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Total probability uses a partition. Independence is a separate condition that lets you replace a conditional probability by a marginal one.
 
+Suppose a process uses several routes, each reached at a different rate. To predict a success before you know which route was used, multiply each route’s success rate by how often that route occurs. You can add those contributions because an observation belongs to only one route.
+
 ## Explanation and derivation
 
 When $B_1,\ldots,B_k$ partition $\Omega$, the events $A\cap B_i$ partition $A$. Each positive-probability case contributes its probability multiplied by the conditional chance of $A$.
@@ -48,6 +50,8 @@ $$
 $$
 
 For two independent fair binary trials the joint success probability is $1/4$, and the conditional success probability given the other success is $(1/4)/(1/2)=1/2$.
+
+A partition tells you which routes to add. Independence tells you when the success rate within a route already equals the overall rate. Check the within-route rates before making that simplification.
 
 ## Connect this to
 

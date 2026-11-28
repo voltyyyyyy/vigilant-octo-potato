@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, readdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, copyFile, cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import MarkdownIt from 'markdown-it';
 import katex from 'katex';
@@ -97,7 +97,7 @@ if (lessons.length !== 8 || [...topicsByLesson.values()].flat().filter(Boolean).
 
 const navLink = (note, active) => '<a href="' + note.url + '"' + (note === active ? ' aria-current="page"' : '') + '>' + escape(note.label) + '</a>';
 function sidebar(active) {
-  return navLink(courseHome, active) + lessons.map(lesson => {
+  return navLink(courseHome, active) + '<a href="/labs/">Probability Lab</a>' + lessons.map(lesson => {
     const topics = topicsByLesson.get(lesson.title);
     const isOpen = active === lesson || topics.includes(active);
     return '<details' + (isOpen ? ' open' : '') + '><summary>' + escape(lesson.label) + '</summary><ul><li>' +
@@ -117,6 +117,7 @@ function shell(title, content, active) {
 }
 
 await mkdir(join(out, 'assets'), { recursive: true });
+await cp('labs', join(out, 'labs'), { recursive: true });
 for (const asset of assets) await copyFile(join(input, 'assets', asset), join(out, 'assets', asset));
 const katexDist = join('node_modules', 'katex', 'dist');
 await copyFile(join('node_modules', 'katex', 'LICENSE'), join(out, 'assets', 'katex-license.txt'));

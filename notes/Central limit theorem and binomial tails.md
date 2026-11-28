@@ -12,6 +12,8 @@ aliases: ["CLT"]
 > [!tip] Key idea
 > The weak law describes where the mean goes. The CLT describes the shape of the standardized fluctuation around that mean.
 
+If you draw repeated batches of coin flips, the unscaled fractions increasingly pile up near the true probability. Recenter those fractions and magnify their deviations by their shrinking standard error. The rescaled histogram can then settle into a recognizable shape even while the original histogram collapses.
+
 ## Explanation and derivation
 
 The weak law gives the location of the average. The central limit theorem describes its fluctuations on the scale where they remain visible. For i.i.d.\ observations with $0<\sigma^2<\infty$, let
@@ -79,6 +81,10 @@ $$
 $$
 
 The approximation is generally better away from very rare tails and when both expected counts $np,n(1-p)$ are substantial.
+
+For a binomial count, a whole bar of width one represents each integer outcome. Include the full last bar for an inclusive tail by putting the normal cutoff at its outer half-integer edge. The exact binomial sum remains the reference when the count is small or very skewed.
+
+In the [binomial-to-normal experiment](/labs/#binomial-clt), keep the number of trials fixed and move the success probability away from one half. Compare the exact and corrected tail estimates.
 
 ## Connect this to
 

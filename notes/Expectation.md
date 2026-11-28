@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Expectation is a probability-weighted average. Linearity does not require independence.
 
+Imagine repeating a random payoff many times and putting each result in a ledger. A payoff that occurs twice as often contributes about twice as much to the average. The probability weights in an expectation encode those relative frequencies, even when one run can never produce the average itself.
+
 ## Explanation and derivation
 
 Expectation summarizes the location of a distribution by weighting each value by its probability. To average a function of a measurement, keep the same weights and substitute the transformed value.
@@ -58,6 +60,8 @@ $$
 $$
 
 The analogous term for $y$ gives $\mathbb{E}[aX+bY]=a\mathbb{E}[X]+b\mathbb{E}[Y]$. The same argument works with sums. More generally the variables are functions on the same probability space, so distributing the expectation integral on that space gives linearity for any jointly defined integrable variables.
+
+Linearity lets you add the average contributions of several components even when they move together. To describe how much the total fluctuates, you also need the terms that capture their co-movement.
 
 ## Connect this to
 

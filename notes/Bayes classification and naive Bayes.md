@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > The Bayes classifier chooses the most probable label given the observed features. Naive Bayes simplifies the likelihood by assuming conditional independence within a class.
 
+A spam filter has to choose a label for one message whose words are already known. Under a loss that counts every mistake equally, choosing a label leaves the posterior probability of all other labels as the chance of a mistake. The harder part is estimating the likelihood of the observed combination of words.
+
 ## Explanation and derivation
 
 A supervised dataset consists of pairs $(X,Y)$ drawn from a joint law $P_{\mathrm{data}}$. $X\in\mathcal X$, often represented as a feature vector in $\mathbb{R}^d$, can encode an image or email. $Y\in\mathcal Y$ is the target, such as a class label from a finite set. A hypothesis $h:\mathcal X\to\mathcal Y$ maps observations to predictions. In image recognition, training examples help a classifier learn patterns across images whose appearances vary.
@@ -69,6 +71,8 @@ $$
  =\frac{0.084}{0.084+0.0112}=\frac{0.084}{0.0952}
  =\frac{15}{17}\approx0.8824.
 $$
+
+The Bayes decision rule uses the true class probabilities under zero-one loss. Naive Bayes estimates them using a factorized feature model. Its condition concerns features within each class, so two words can still be associated across the full inbox.
 
 ## Connect this to
 

@@ -12,6 +12,8 @@ aliases: ["MLE", "Likelihood"]
 > [!tip] Key idea
 > For independent observations, likelihood multiplies and log-likelihood adds. Taking logs preserves the maximizer where the likelihood is positive.
 
+With a fixed sequence of heads and tails in front of you, compare how much support different candidate coin biases give that same sequence. The candidate bias changes across the comparison, and the observed flips stay fixed. Multiplying their probabilities gives the score for each candidate, and the log turns that product into a sum you can optimize.
+
 ## Explanation and derivation
 
 A fitted probability model can approximate a data distribution and generate new samples from the fitted law. For i.i.d.\ observations $x_1,\ldots,x_n$, the **likelihood** of a parameter in a model $\{p_\theta\}$ is the joint mass or density evaluated at those observations. Independence and the monotonicity of the logarithm give
@@ -50,6 +52,8 @@ For $0<k<n$, setting this to zero gives $k(1-\theta)=(n-k)\theta$, so $\widehat\
 ![Figure: likelihood log](assets/fig-likelihood-log.svg)
 
 The increasing logarithm preserves the ordering of positive likelihoods and turns products into sums.
+
+A likelihood maximum selects the best-fitting candidate under the model. For a probability distribution over candidate parameters, you also need a prior and a normalizing step. When every observed flip agrees, inspect the boundary before relying on a derivative.
 
 ## Connect this to
 

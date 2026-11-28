@@ -12,6 +12,8 @@ aliases: ["Covariance", "Correlation"]
 > [!tip] Key idea
 > Zero covariance rules out linear association as measured by covariance, but it need not rule out dependence.
 
+Two groups can share a mean even though one stays near it and the other often wanders away. Signed deviations cancel, so square them before averaging to measure spread. For two variables, multiply their signed deviations instead. The product is positive when both lie on the same side of their means and negative when they lie on opposite sides.
+
 ## Explanation and derivation
 
 Variance averages the squared distance from the mean. If $\mu=\mathbb{E}[X]$, then
@@ -63,6 +65,8 @@ Let $X$ be uniform on $\{-1,0,1\}$ and $Y=X^2$. The symmetry gives $\mathbb{E}[X
 ![Figure: uncorrelated](assets/fig-uncorrelated.svg)
 
 A symmetric curved relationship can have zero covariance.
+
+Variance measures the strength of fluctuations in squared units. Correlation scales covariance by both standard deviations so you can compare it across measurement units. The squared-variable example shows why cancellation of positive and negative products still leaves room for exact nonlinear dependence.
 
 ## Connect this to
 

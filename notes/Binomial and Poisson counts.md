@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Track how the count is generated: a binomial count comes from a fixed number of independent Bernoulli trials, whereas a Poisson model has count support on all nonnegative integers.
 
+Before choosing a count model, ask how the opportunities arise. A fixed batch of comparable trials gives a finite list of opportunities, so the count cannot exceed the batch size. A count over a time interval may instead have no fixed trial total. The examples below show what each model assumes about the opportunities.
+
 ## Explanation and derivation
 
 If $X_i$ records success on trial $i$, and the $n$ trials are independent with success probability $p$, then $S_n=\sum_{i=1}^n X_i$ has a binomial law. A specified sequence with $k$ successes has probability $p^k(1-p)^{n-k}$. There are $\binom nk$ positions for the successes. Thus
@@ -56,6 +58,10 @@ For 10 emails per day on average, $\mathbb{P}(X=12)=e^{-10}10^{12}/12!$. An empi
 ![Figure: tile](assets/fig-tile.svg)
 
 Estimating the Poisson mean from the counts in three equal-sized tiles.
+
+Use the binomial mass when you can identify a fixed number of independent trials with a common success probability. A Poisson count can model arrivals by their expected count over an interval. The rare-event limit explains when the second model approximates the first.
+
+Compare an exact binomial tail with a continuous approximation in the [binomial-to-normal experiment](/labs/#binomial-clt).
 
 ## Connect this to
 

@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > An affine map of independent normals has covariance determined by the linear map. A density on the full space requires nonsingular covariance.
 
+Imagine starting with independent horizontal and vertical Gaussian coordinates, then stretching and rotating the cloud. Points still come from the same underlying draws, but now a large horizontal coordinate can tend to come with a large vertical coordinate. Covariance records that geometry in the new coordinates.
+
 ## Explanation and derivation
 
 For independent standard normals $Z_1,Z_2$, the joint density is the product of the two one-dimensional densities, $(2\pi)^{-1}\exp[-(z_1^2+z_2^2)/2]$. In $d$ dimensions with independent standard components the analogous density is
@@ -34,6 +36,8 @@ f_X(x)=\frac{\exp[-\tfrac12(x-\mu)^{\mathsf T}\Sigma^{-1}(x-\mu)]}
 $$
 
 The determinant measures the volume scaling that keeps unit mass. A positive definite $\Sigma$ admits such a factorization. With a singular covariance, the Gaussian probability is concentrated on a lower-dimensional affine set and the displayed full-dimensional density does not apply.
+
+The covariance matrix describes spread in every linear direction. A singular covariance means some direction has no random variation, so the cloud lies in a lower-dimensional subset and has no density across the full space.
 
 ## Connect this to
 

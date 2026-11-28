@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Average each conditional prediction over the posterior. Predictive uncertainty includes both observation noise and uncertainty about the parameter.
 
+Imagine ordering one more measurement after using earlier readings to estimate a mean. Even if you knew the mean exactly, the next reading would still vary. Since the mean is uncertain too, first ask what the future looks like at each possible mean, then average those answers using the posterior weights.
+
 ## Explanation and derivation
 
 Assume the future observation $X_{\mathrm{new}}$ is independent of $D$ given $\theta$, so $p(x_{\mathrm{new}}\mid D,\theta)=p(x_{\mathrm{new}}\mid\theta)$. Factor the conditional joint density of $X_{\mathrm{new}},\theta$ given $D$ and integrate out $\theta$. Substituting the posterior from [[SC2500 notes/Bayesian updating|Bayesian updating]] gives
@@ -35,6 +37,10 @@ M_{X_{\mathrm{new}}\mid D}(t)
 $$
 
 The normal MGF in [[The normal distribution]] and its uniqueness give $X_{\mathrm{new}}\mid D\sim\mathcal{N}(\mu_n,\sigma^2+\tau_n^2)$. The extra $\tau_n^2$ accounts for uncertainty about $\mu$. In the worked example the predictive variance is $1+4/13=17/13$.
+
+A posterior interval for the mean and a predictive interval for a new reading answer different questions. In the normal example, the predictive variance adds measurement noise to the posterior variance of the mean.
+
+Use the [normal updating experiment](/labs/#posterior) to see how the posterior for the mean narrows with sample size. The predictive calculation above adds the observation variance to that remaining uncertainty.
 
 ## Connect this to
 

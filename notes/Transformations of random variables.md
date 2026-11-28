@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > Probability is preserved under the change of variables. Density changes with the local scale, and a many-to-one map may require adding contributions from several branches.
 
+A temperature conversion preserves the same group of observations while shifting and stretching the numerical interval used to describe them. Stretched intervals must have lower density if their probability stays the same. A squaring transformation is different because positive and negative inputs can fold into the same output range.
+
 ## Explanation and derivation
 
 A function $g$ maps a random variable $X$ to a new variable $Y=g(X)$. Start with $\{Y\in A\}=\{X\in g^{-1}(A)\}$. In the discrete case, every input with $g(x)=y$ contributes its mass.
@@ -58,6 +60,8 @@ Since this holds for all such regions, $f_X(x)=f_Y(T(x))|\det J_T(x)|$ almost ev
 $$
 f_Y(y)=\frac{f_X(A^{-1}(y-b))}{|\det A|}.
 $$
+
+Start by tracing the output range back to the input. A one-to-one smooth transformation rescales the density by the inverse derivative. A folded transformation gathers the probability contributed by each valid branch.
 
 ## Connect this to
 

@@ -12,6 +12,8 @@ aliases: ["Weak law", "WLLN"]
 > [!tip] Key idea
 > The weak law says the sample mean converges in probability to the population mean. Keep this distinct from the CLT, which studies the shape of its scaled error.
 
+Repeat a coin experiment in two batches and compare their fractions of heads. The fractions will usually differ. Increasing the batch size reduces how much each flip can sway its average, and independence stops many small errors from always moving together. The variance calculation below measures the effect.
+
 ## Explanation and derivation
 
 For independent observations $X_1,\ldots,X_n$ with common mean $\mu$ and finite variance $\sigma^2$, define $\bar X_n=n^{-1}\sum_iX_i$. From [[Expectation]],
@@ -49,6 +51,8 @@ $$
 
 The first term tends to zero in probability by the bounded, finite-variance case. For any $\varepsilon>0$, Markov gives
 $\mathbb{P}(|\bar R_n|>\varepsilon/3)\le3\mathbb{E}|R_1|/\varepsilon$, since $\mathbb{E}|\bar R_n|\le n^{-1}\sum_i\mathbb{E}|R_i|=\mathbb{E}|R_1|$. Integrability makes $\mathbb{E}|R_1|=\mathbb{E}[|X_1|\mathbf{1}_{\{|X_1|>K\}}]\to0$ as $K\to\infty$. First choose $K$ to make the last two terms small, then let $n\to\infty$ for the first term.
+
+For any fixed tolerance, the weak law says the probability of missing the target by more than that tolerance goes to zero. The CLT answers a different question about the shape of errors when you zoom in as their typical size shrinks.
 
 ## Connect this to
 

@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > KL divergence is directional. A term independent of the model parameter separates minimizing KL from maximizing expected log-likelihood whenever the decomposition is well-defined.
 
+Suppose you repeatedly score a candidate model by the log-probability or log-density it gives observations. With access to the true population, you could average that score over the actual law. Comparing with the score the true law gives itself yields the gap that KL measures.
+
 ## Explanation and derivation
 
 For densities $p,q$, the Kullback–Leibler divergence weights each log ratio by the true distribution $p$.
@@ -40,6 +42,8 @@ $$
 $$
 
 The plum term is constant in $\theta$. Maximizing expected log likelihood is therefore equivalent to minimizing KL divergence. Convergence of the maximizing parameter itself requires further assumptions such as uniform control of the empirical objective and an identifiable population optimum.
+
+This makes the expected log-likelihood a way to compare model candidates under the true sampling distribution. If the model family misses the true law, the best available candidate can still leave a positive gap. The direction matters because the true law supplies the averaging weights.
 
 ## Connect this to
 

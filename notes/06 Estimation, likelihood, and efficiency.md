@@ -2,7 +2,7 @@
 
 [[SC2500 notes/START HERE|START HERE]] · Lesson 6 of 8
 
-Start with a target parameter. Build a rule from the data, then ask about its bias, precision, and behavior as the sample grows.
+Suppose someone hands you a sample and asks for an unknown model parameter. The estimate you report is one value of a rule that would give another answer on another sample. Likelihood compares candidates using the sample you have. Bias, squared error, and information describe what the rule does across possible samples.
 
 ## Reading order
 
@@ -13,6 +13,8 @@ Start with a target parameter. Build a rule from the data, then ask about its bi
 5. [[KL divergence and the population objective]]. What is maximum likelihood trying to fit if we could average over the entire data distribution?
 6. [[Squared error and the Cramér–Rao bound]]. What limits the variance of an unbiased estimator in a regular model?
 7. [[Bernoulli information and efficiency]]. Can a familiar estimator actually reach the variance lower bound?
+
+Check the sampling target and the model assumptions before comparing two rules. A fitted likelihood, an unbiasedness calculation, and an efficiency claim answer different questions.
 
 ## Where to go next
 

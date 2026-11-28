@@ -12,6 +12,8 @@ aliases: ["Conditional density"]
 > [!tip] Key idea
 > The joint describes both variables at once. Conditioning divides a slice through that joint by the relevant marginal, where that marginal is positive.
 
+A joint table lets you ask two different questions about a row. Adding entries gives the chance of reaching that row. Dividing each entry by the row total shows how the outcomes are distributed among the observations that reach it. That normalization is the same filtering operation as conditioning on an event.
+
 ## Explanation and derivation
 
 For $p_Y(y)>0$, conditional probability of the preimages gives
@@ -57,6 +59,8 @@ Apply this derivation on prefixes with positive conditional mass. If a prefix ha
 For example, take two independent indicator features within each of two equally likely classes. Both indicators have success probability $0.9$ in class 1 and $0.1$ in class 0. Averaging over the classes gives $\mathbb P(X_j=1)=(0.9+0.1)/2=0.5$ for either feature. The chance that both equal one is $(0.9^2+0.1^2)/2=0.41$, whereas marginal independence would give $0.5^2=0.25$. With both features present, the class 1 posterior is $0.9^2/(0.9^2+0.1^2)=81/82$ by normalizing the two equally weighted class likelihoods.
 
 Use this factorization in [[Bayes classification and naive Bayes]] and compare it with the event product rule in [[SC2500 notes/Conditional probability and the multiplication rule|Conditional probability and the multiplication rule]].
+
+If the normalized rows all have the same shape, knowing the row supplies no information about the other variable. Conditional independence given a class applies this test within each class, and mixing classes can bring dependence back.
 
 ## Connect this to
 

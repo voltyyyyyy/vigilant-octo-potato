@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > An event is a collection of outcomes. When a union overlaps, split it into disjoint pieces before adding probabilities.
 
+When two dice land, “the total is seven” can describe several different outcomes. List the ordered pairs first, then group the pairs that answer the question. Keeping those two levels separate lets you count correctly when you ask whether at least one of two events occurs.
+
 ## Explanation and derivation
 
 A probability model starts with a sample space $\Omega$, its measurable events $\mathcal F$, and a probability measure $\mathbb{P}$. An outcome is one element $\omega\in\Omega$. An event is a set of outcomes in $\mathcal F$. The collection $\mathcal F$ contains $\Omega$ and is closed under complements and countable unions. The event $A\cup B$ occurs when either event occurs, $A\cap B$ when both occur, and $A^c$ when $A$ fails to occur.
@@ -57,6 +59,8 @@ $$
  \mathbb{P}(\text{neither})&=1-0.90=0.10.
 \end{aligned}
 $$
+
+When an outcome qualifies in two ways, it still happens only once. Subtracting the overlap repairs the double count. With unequal outcome probabilities, keep the same disjoint pieces and add their probability weights.
 
 ## Connect this to
 

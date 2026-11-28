@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > The likelihood of the evidence under a hypothesis is not the posterior probability of the hypothesis. The prior and the overall frequency of the evidence matter.
 
+Among 10,000 people with the test characteristics below, roughly 100 have the condition and 95 of those test positive. A second stream of positives comes from the other 9,900 people. To answer “given a positive result,” put both streams into the denominator and count only true positives in the numerator.
+
 ## Explanation and derivation
 
 Bayes' rule computes the probability of a hypothesis $A$ after observing evidence $B$. The reversal of conditioning is a calculation about association. Assume $\mathbb{P}(A),\mathbb{P}(A^c),\mathbb{P}(B)>0$. The multiplication rule gives $\mathbb{P}(A\cap B)=\mathbb{P}(B\mid A)\mathbb{P}(A)$, while the partition $A,A^c$ gives the denominator by total probability. This yields
@@ -45,6 +47,10 @@ $$
 $$
 
 The five weights in increasing order of $q$ are $0,3/46,8/23,27/46,0$. If only the number of heads is observed, the $\binom43=4$ orders multiply both numerator and denominator by 4, so they cancel in the posterior.
+
+The balance can change even if the test stays the same. A rarer condition shrinks the true-positive stream, while even a small false-positive rate applied to a large group can dominate the positives.
+
+In the [base rates experiment](/labs/#base-rates), hold sensitivity and specificity fixed and lower prevalence. Watch the true-positive share of all positives change.
 
 ## Connect this to
 

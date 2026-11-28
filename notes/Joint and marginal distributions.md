@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > To get the marginal for X, sum or integrate out Y over the allowable support. Draw the support before setting the integration limits.
 
+Look at the joint table below as a record of two measurements per observation. To answer a question about the first measurement alone, add across every compatible value of the second. In a density plot the same operation sweeps across a slice, whose width can change from one first-coordinate value to the next.
+
 ## Explanation and derivation
 
 A random vector $(X,Y)$ records two measurements per outcome, such as height and weight, two die rolls, or $(i,i^2)$ from a single roll $i$. For measurable $A\subseteq\mathbb{R}^2$,
@@ -74,6 +76,8 @@ f_Y(y)&=\int_{-\sqrt y}^{\sqrt y}cx^2y\,\mathrm{d} x
 $$
 
 Both densities vanish outside their respective ranges.
+
+Sketch the allowed pairs before choosing the integration limits. The slice for a marginal should include every pair with the fixed coordinate and stop wherever the joint density becomes zero.
 
 ## Connect this to
 

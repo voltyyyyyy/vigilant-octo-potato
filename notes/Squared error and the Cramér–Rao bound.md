@@ -12,6 +12,8 @@ aliases: ["Fisher information", "Cramér–Rao"]
 > [!tip] Key idea
 > Separate variance from squared bias first. The stated Cramér–Rao bound applies only under its regularity and unbiasedness conditions.
 
+Imagine plotting estimates from repeated samples around a target. The cloud may be shifted, wide, or both. Expanding a squared miss around the mean estimate separates those two costs, because the centered part averages to zero. The information calculation then asks what spread remains possible if the estimator is required to stay unbiased.
+
 ## Explanation and derivation
 
 Let $T$ have finite second moment and write $m=\mathbb{E}_\theta[T]$. Add and subtract $m$ before expanding.
@@ -71,6 +73,8 @@ $$
 $$
 
 Squaring gives $\operatorname{Var}_\theta(T)\ge1/[nI(\theta)]$. An unbiased estimator attaining the bound is efficient in this sense.
+
+Use the squared-error decomposition to compare overall errors, including biased estimates. Use the stated information bound to benchmark unbiased estimators in a regular model. A smaller variance achieved through bias falls outside that comparison.
 
 ## Connect this to
 

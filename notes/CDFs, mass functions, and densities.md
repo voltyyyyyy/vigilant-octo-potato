@@ -12,6 +12,8 @@ aliases: ["CDF", "PMF", "PDF", "Density"]
 > [!tip] Key idea
 > A discrete PMF gives point probabilities. A continuous density gives probability by area; its height is not a point probability.
 
+A die can land exactly on four. A continuously measured arrival time, by contrast, lands in a time window even though the model assigns probability zero to any exact instant. To estimate the chance of a short window, take the density near it and multiply by its width. Integrating makes that calculation exact when the height varies.
+
 ## Explanation and derivation
 
 The cumulative distribution function (CDF) is defined by $F_X(t)=\mathbb{P}(X\le t)$. If $a\le b$, the inclusion $\{X\le a\}\subseteq\{X\le b\}$ makes $F_X$ nondecreasing.
@@ -70,6 +72,8 @@ The existence of a density is a property of the law. The range of possible value
 ![Figure: density](assets/fig-density.svg)
 
 The left panel shades the area between $a$ and $b$. The middle and right panels show the uniform PDF and CDF.
+
+A CDF answers an “at most” question for either kind of variable. Its jumps measure point masses. In a continuous model, integrating the density over the requested interval gives the probability, and a tall density over a narrow interval can still yield a small chance.
 
 ## Connect this to
 

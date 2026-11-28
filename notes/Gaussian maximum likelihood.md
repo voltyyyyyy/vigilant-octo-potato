@@ -8,6 +8,8 @@
 > [!tip] Key idea
 > The likelihood calculation uses the sample mean and the covariance with denominator n. For a full-rank Gaussian density, check whether the fitted covariance is positive definite.
 
+Picture fitting an ellipse to a cloud of measurements. Moving its center changes every residual. Changing the covariance changes both how quickly density falls in different directions and the volume over which it spreads. The log-likelihood keeps those effects separate so the mean and covariance can be optimized in turn.
+
 ## Explanation and derivation
 
 Let $x_i\in\mathbb{R}^d$ be independent draws from the Gaussian density in [[Multivariate normal distributions]], with $\theta=(\mu,\Sigma)$ and positive definite $\Sigma$. The log of its normalizing factor is $-\tfrac d2\log(2\pi)-\tfrac12\log\det\Sigma$, and taking the log of its exponential gives its quadratic exponent. Sum these terms over $i$ and discard the constant $-nd\log(2\pi)/2$ to get
@@ -36,6 +38,8 @@ Define $S=n^{-1}\sum_i r_i r_i^{\mathsf T}$. The identity $r_i^{\mathsf T}Kr_i=\
 If $S$ is singular, take a unit null vector $v$ and set $K=I+(a-1)vv^{\mathsf T}$ for $a\ge1$. Then $\det K=a$ and $\operatorname{tr}(KS)=\operatorname{tr} S+(a-1)v^{\mathsf T}Sv=\operatorname{tr} S$. Letting $a\to\infty$ makes the objective unbounded.
 
 With finite second moments, the same residual expansion used for scalar variance gives $S=n^{-1}\sum_i X_iX_i^{\mathsf T}-\bar X_n\bar X_n^{\mathsf T}$. The weak law in [[Sample averages and the weak law#Integrable observations|Sample averages and the weak law]] applies entrywise because every coordinate product is integrable by Cauchy–Schwarz. Thus $S$ tends in probability to $\mathbb{E}[XX^{\mathsf T}]-\mu\mu^{\mathsf T}=\operatorname{Cov}(X)$.
+
+The fitted covariance balances the observed spread with the Gaussian normalization. If the data lie in a lower-dimensional plane, the full-rank model cannot attain the same optimum by shrinking that direction all the way to zero variance.
 
 ## Connect this to
 
