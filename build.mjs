@@ -14,9 +14,15 @@ const courses = [
     name: 'Probability and Statistical Inference',
     href: '/sc2500/',
     description: 'Model uncertainty, learn from samples, and make predictions from data. Work through the derivations, then test your intuition in three interactive experiments.'
+  },
+  {
+    code: 'SC1302',
+    name: 'Ethics',
+    href: '/sc1302/',
+    description: 'Compare accounts of moral judgment, consequences, reasons, and duties.'
   }
 ];
-const [sc2500] = courses;
+const [sc2500, sc1302] = courses;
 const labHref = sc2500.href + 'labs/';
 
 const read = path => readFile(path, 'utf8');
@@ -141,8 +147,8 @@ function courseShell(title, content, active) {
     '<main id="main">' + crumbs + content + '</main></div></body></html>';
 }
 
-function portalShell(title, content, scripts = '') {
-  return pageHead(title + ' · TAISP Notes', scripts) + '<body class="portal">' + skipLink +
+function portalShell(title, content, scripts = '', math = false) {
+  return pageHead(title + ' · TAISP Notes', scripts, math) + '<body class="portal">' + skipLink +
     '<header class="site-head">' + portalBrand + '</header><main id="main" class="portal-main">' +
     content + '</main><footer class="portal-foot">' + programme + '</footer></body></html>';
 }
@@ -183,6 +189,61 @@ for (const note of all) {
   const html = md.renderer.render(note.tokens, md.options, {});
   await writeFile(join(folder, 'index.html'), courseShell(note.label, '<article>' + html + '</article>', note));
 }
+
+const ethicsTitles = [
+  'Metaethics',
+  'Consequentialism and utilitarianism',
+  'Agent-neutral and agent-relative reasons',
+  'Deontology'
+];
+const ethicsUrl = title => sc1302.href + slug(title) + '/';
+const ethicsTopics = ethicsTitles.map(title => '<li><a href="' + ethicsUrl(title) + '">' + escape(title) + '</a></li>').join('');
+const ethicsBreadcrumb = title => '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Courses</a><span aria-hidden="true">/</span>' +
+  (title ? '<a href="' + sc1302.href + '">SC1302 Ethics</a><span aria-hidden="true">/</span><span aria-current="page">' + escape(title) + '</span>' : '<span aria-current="page">SC1302 Ethics</span>') + '</nav>';
+
+await mkdir(join(out, 'sc1302'), { recursive: true });
+await writeFile(join(out, 'sc1302', 'index.html'), portalShell('SC1302 Ethics', ethicsBreadcrumb() +
+  '<article><h1>SC1302 Ethics</h1><p>What do moral judgments say, what makes an action right, and how do consequences, relationships, and duties shape our reasons?</p>' +
+  '<nav aria-label="Ethics contents"><h2>Contents</h2><ol>' + ethicsTopics + '</ol></nav>' +
+  '<h2>Review prompts</h2><ul><li>How do error theory and non-cognitivism differ on truth and falsity?</li>' +
+  '<li>How do concerns about measurement and trust challenge utilitarianism?</li>' +
+  '<li>How do the universalizability test and the principle of humanity apply to a proposed action?</li>' +
+  '<li>What makes a threshold hard to justify in non-absolute deontology?</li></ul></article>'));
+
+for (const title of ethicsTitles) {
+  const folder = join(out, ethicsUrl(title).slice(1));
+  await mkdir(folder, { recursive: true });
+  const source = await read(join('ethics', title + '.md'));
+  const markdown = source
+    .replace(/\[\[([^\]\n]+)\]\]/g, (_, target) => {
+      if (!ethicsTitles.includes(target)) throw new Error('Unknown Ethics link ' + target);
+      return '[' + target + '](' + ethicsUrl(target) + ')';
+    })
+    .replace(/(?<!\\)\$(?=\d)/g, '\\$')
+    .replace(/\$\$([^\n]+?)\$\$/g, (_, expression) => '$' + expression + '$');
+  const tokens = md.parse(markdown, {});
+  const headings = [];
+  const used = new Set();
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type !== 'heading_open' || tokens[i].tag === 'h1') continue;
+    const label = tokens[i + 1].content;
+    const base = slug(label);
+    let id = base;
+    let n = 2;
+    while (used.has(id)) id = base + '-' + n++;
+    used.add(id);
+    tokens[i].attrSet('id', id);
+    if (tokens[i].tag === 'h2' || tokens[i].tag === 'h3') {
+      headings.push('<li><a href="#' + id + '">' + escape(label.replace(/\*\*/g, '')) + '</a></li>');
+    }
+  }
+  const html = md.renderer.render(tokens, md.options, {});
+  const contents = headings.length ? '<details class="ethics-contents"><summary>On this page</summary><ul>' + headings.join('') + '</ul></details>' : '';
+  const page = html.replace('</h1>', '</h1>' + contents);
+  await writeFile(join(folder, 'index.html'), portalShell(title + ' · SC1302 Ethics', ethicsBreadcrumb(title) +
+    '<article>' + page + '<p><a href="' + sc1302.href + '">Return to SC1302 contents</a></p></article>', '', true));
+}
+
 await writeFile(join(out, 'index.html'), courseIndex());
 await writeFile(join(out, '404.html'), portalShell('Page not found', '<h1>Page not found</h1><p><a href="/">Return to TAISP Notes courses</a>.</p>'));
 await writeFile(join(out, sc2500.href.slice(1), 'search.json'), JSON.stringify(all.map(note => ({

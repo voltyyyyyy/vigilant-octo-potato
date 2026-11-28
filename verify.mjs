@@ -44,8 +44,9 @@ for (const [path, document] of docs) {
     links++;
   }
 }
-assert.equal(pages.length, 44);
-assert.equal(docs.get(join(root, 'index.html')).querySelector('.course-tile').getAttribute('href'), '/sc2500/');
+assert.equal(pages.length, 49);
+assert.deepEqual(docs.get(join(root, 'index.html')).querySelectorAll('.course-tile')
+  .map(tile => tile.getAttribute('href')).sort(), ['/sc1302/', '/sc2500/']);
 assert.equal(docs.get(join(root, 'sc2500', 'index.html')).querySelector('.breadcrumb a').getAttribute('href'), '/');
 assert.ok(docs.get(join(root, 'sc2500', 'labs', 'index.html')));
 assert.equal(diagrams.size, 25);
