@@ -88,7 +88,7 @@ md.renderer.rules.image = (tokens, i, options, env, renderer) => {
 for (const file of (await readdir(input)).filter(name => name.endsWith('.md'))) {
   const title = file.slice(0, -3);
   const raw = await read(join(input, file));
-  const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').replace(/^> \[!(question|tip)\] (.+)$/gm, '> **$2**');
+  const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').replace(/^> \[!(?:question|tip)\][^\r\n]*\r?\n> [^\r\n]*\r?\n/gm, '');
   const tokens = md.parse(body, {});
   const headings = new Map();
   for (let i = 0; i < tokens.length; i++) {
@@ -114,53 +114,59 @@ const topicsByLesson = new Map(lessons.map(lesson => [
 ]));
 if (lessons.length !== 8 || [...topicsByLesson.values()].flat().filter(Boolean).length !== 32) throw new Error('Invalid lesson outline');
 
-const navLink = (note, active) => '<a href="' + note.url + '"' + (note === active ? ' aria-current="page"' : '') + '>' + escape(note.label) + '</a>';
-function sidebar(active) {
-  return navLink(courseHome, active) + '<a href="' + labHref + '">Probability Lab</a>' + lessons.map(lesson => {
-    const topics = topicsByLesson.get(lesson.title);
-    const isOpen = active === lesson || topics.includes(active);
-    return '<details' + (isOpen ? ' open' : '') + '><summary>' + escape(lesson.label) + '</summary><ul><li>' +
-      '<a href="' + lesson.url + '"' + (lesson === active ? ' aria-current="page"' : '') + '>Lesson overview</a></li>' +
-      topics.map(topic => '<li>' + navLink(topic, active) + '</li>').join('') + '</ul></details>';
-  }).join('');
-}
 
+const ethicsTitles = [
+  'Metaethics',
+  'Consequentialism and utilitarianism',
+  'Agent-neutral and agent-relative reasons',
+  'Deontology'
+];
+const ethicsUrl = title => sc1302.href + slug(title) + '/';
+const ethicsTopics = ethicsTitles.map(title => '<li><a href="' + ethicsUrl(title) + '">' + escape(title) + '</a></li>').join('');
+const listLink = (url, label, activeUrl) => '<a href="' + url + '"' +
+  (activeUrl === url ? ' aria-current="page"' : '') + '>' + escape(label) + '</a>';
+
+function sidebar(activeUrl) {
+  const current = all.find(note => note.url === activeUrl);
+  const stats = listLink(sc2500.href, 'Start Here', activeUrl) + listLink(labHref, 'Probability Lab', activeUrl) +
+    lessons.map(lesson => {
+      const topics = topicsByLesson.get(lesson.title);
+      const open = current === lesson || topics.includes(current);
+      return '<details' + (open ? ' open' : '') + '><summary>' + escape(lesson.label.replace(/^0[1-8] /, '')) + '</summary><ul><li>' +
+        listLink(lesson.url, 'Lesson overview', activeUrl) + '</li>' +
+        topics.map(topic => '<li>' + listLink(topic.url, topic.label, activeUrl) + '</li>').join('') + '</ul></details>';
+    }).join('');
+  const ethics = listLink(sc1302.href, 'Start Here', activeUrl) + ethicsTitles.map(title => listLink(ethicsUrl(title), title, activeUrl)).join('');
+  const folder = (course, content) => '<details class="course-folder"' + (activeUrl.startsWith(course.href) || activeUrl === '/' ? ' open' : '') +
+    '><summary>' + course.code + ' · ' + escape(course.name) + '</summary>' + content + '</details>';
+  return listLink('/', 'Start Here', activeUrl) + folder(sc2500, stats) + folder(sc1302, ethics);
+}
 
 function pageHead(title, scripts = '', math = false) {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>' + escape(title) + '</title><link rel="stylesheet" href="/site.css">' +
     (math ? '<link rel="stylesheet" href="/assets/katex.min.css">' : '') + scripts + '</head>';
 }
-const portalBrand = '<a href="/" class="brand"><span>TAISP</span> Notes</a>';
-const skipLink = '<a class="skip" href="#main">Skip to content</a>';
 
-function courseShell(title, content, active) {
-  const crumbs = '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Courses</a><span aria-hidden="true">/</span>' +
-    (active === courseHome ? '<span aria-current="page">' + sc2500.code + '</span>' :
-      '<a href="' + sc2500.href + '">' + sc2500.code + '</a><span aria-hidden="true">/</span><span aria-current="page">' + escape(title) + '</span>') + '</nav>';
-  return pageHead(title + ' · ' + sc2500.code + ' · TAISP Notes', '<script src="/site.js" defer></script>', true) +
-    '<body class="course-page">' + skipLink + '<header class="site-head">' + portalBrand +
-    '<div class="header-actions"><a href="' + sc2500.href + '" class="course-jump">' + sc2500.code + '</a>' +
-    '<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Topics</button></div></header>' +
-    '<div class="layout"><aside id="sidebar"><label for="search">Search ' + sc2500.code + '</label><input type="search" id="search" placeholder="Find a concept" autocomplete="off">' +
-    '<div id="results" hidden aria-live="polite"></div><nav aria-label="Course topics">' + sidebar(active) + '</nav></aside>' +
-    '<main id="main">' + crumbs + content + '</main></div></body></html>';
-}
-
-function portalShell(title, content, scripts = '', math = false) {
-  return pageHead(title + ' · TAISP Notes', scripts, math) + '<body class="portal">' + skipLink +
-    '<header class="site-head">' + portalBrand + '</header><main id="main" class="portal-main">' +
-    content + '</main><footer class="portal-foot">' + programme + '</footer></body></html>';
+function notebook(title, content, activeUrl, options = {}) {
+  const course = courses.find(item => activeUrl.startsWith(item.href));
+  const crumbs = course ? '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Start Here</a><span aria-hidden="true">/</span>' +
+    (activeUrl === course.href ? '<span aria-current="page">' + course.code + '</span>' :
+      '<a href="' + course.href + '">' + course.code + '</a><span aria-hidden="true">/</span><span aria-current="page">' + escape(title) + '</span>') + '</nav>' : '';
+  const outline = options.headings?.length ? '<aside class="outline" aria-label="On this page"><p>On this page</p><ul>' +
+    options.headings.map(([label, id]) => '<li><a href="#' + id + '">' + escape(label) + '</a></li>').join('') + '</ul></aside>' : '';
+  return pageHead(title + ' · TAISP Notes', '<script src="/site.js" defer></script>' + (options.scripts || ''), options.math) +
+    '<body><a class="skip" href="#main">Skip to note</a><header class="site-head"><a class="brand" href="/">TAISP Notes</a>' +
+    '<button type="button" id="nav-toggle" aria-expanded="false" aria-controls="sidebar">Notes</button></header>' +
+    '<div class="notebook' + (options.wide ? ' notebook-wide' : '') + '"><aside id="sidebar" aria-label="Note explorer"><label for="search">Search notes</label>' +
+    '<input type="search" id="search" placeholder="Search notes" autocomplete="off"><div id="results" hidden aria-live="polite"></div>' +
+    '<nav aria-label="Note folders">' + sidebar(activeUrl) + '</nav></aside><main id="main">' + crumbs + content + '</main>' + outline + '</div></body></html>';
 }
 
 function courseIndex() {
-  const cards = courses.map(course => '<li><a class="course-tile" href="' + course.href +
-    '"><span class="course-code">' + escape(course.code) + '</span><h3>' + escape(course.name) +
-    '</h3><p>' + escape(course.description) + '</p><span class="tile-action">Open course <span aria-hidden="true">↗</span></span></a></li>').join('');
-  return portalShell('Courses', '<section class="portal-hero"><p class="programme">' + programme +
-    '</p><h1>TAISP Notes</h1><p>Lecture notes, worked examples, and interactive experiments.</p></section>' +
-    '<section aria-labelledby="courses"><h2 id="courses">Courses</h2><ul class="course-grid">' + cards + '</ul></section>',
-    '<script src="/portal.js" defer></script>');
+  const pinned = courses.map(course => '<li><a class="course-tile" href="' + course.href + '">' + course.code + ' · ' + escape(course.name) + '</a></li>').join('');
+  return notebook('Start Here', '<article><h1>Start Here</h1><p>Turing AI Scholars Programme</p><h2>Courses</h2><ul>' + pinned + '</ul></article>',
+    '/', {scripts: '<script src="/portal.js" defer></script>'});
 }
 const outputPath = resolve(out);
 if (outputPath !== join(dirname(fileURLToPath(import.meta.url)), 'dist')) {
@@ -175,6 +181,13 @@ if (outputItem && (!outputItem.isDirectory() || outputItem.isSymbolicLink())) {
 if (outputItem) await rm(outputPath, { recursive: true });
 await mkdir(join(out, 'assets'), { recursive: true });
 await cp('labs', join(out, labHref.slice(1)), { recursive: true });
+const labSource = await read(join('labs', 'index.html'));
+const labContent = labSource.match(/<main id="main" class="wrap">([\s\S]*?)<\/main>/)?.[1];
+if (!labContent) throw new Error('Missing lab content');
+await writeFile(join(out, labHref.slice(1), 'index.html'), notebook(
+  'Probability Lab', '<div class="lab-content">' + labContent + '</div>', labHref,
+  {wide: true, scripts: '<link rel="icon" href="./lab.svg" type="image/svg+xml"><link rel="stylesheet" href="./lab.css"><script type="module" src="./lab.mjs"></script>'}
+));
 await copyFile('_redirects', join(out, '_redirects'));
 for (const asset of assets) await copyFile(join(input, 'assets', asset), join(out, 'assets', asset));
 const katexDist = join('node_modules', 'katex', 'dist');
@@ -187,28 +200,17 @@ for (const note of all) {
   const folder = join(out, note.url.slice(1));
   await mkdir(folder, { recursive: true });
   const html = md.renderer.render(note.tokens, md.options, {});
-  await writeFile(join(folder, 'index.html'), courseShell(note.label, '<article>' + html + '</article>', note));
+  await writeFile(join(folder, 'index.html'), notebook(note.label, '<article>' + html + '</article>', note.url, { math: true, headings: [...note.headings].slice(1) }));
 }
 
-const ethicsTitles = [
-  'Metaethics',
-  'Consequentialism and utilitarianism',
-  'Agent-neutral and agent-relative reasons',
-  'Deontology'
-];
-const ethicsUrl = title => sc1302.href + slug(title) + '/';
-const ethicsTopics = ethicsTitles.map(title => '<li><a href="' + ethicsUrl(title) + '">' + escape(title) + '</a></li>').join('');
-const ethicsBreadcrumb = title => '<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Courses</a><span aria-hidden="true">/</span>' +
-  (title ? '<a href="' + sc1302.href + '">SC1302 Ethics</a><span aria-hidden="true">/</span><span aria-current="page">' + escape(title) + '</span>' : '<span aria-current="page">SC1302 Ethics</span>') + '</nav>';
-
+const otherSearchEntries = [];
 await mkdir(join(out, 'sc1302'), { recursive: true });
-await writeFile(join(out, 'sc1302', 'index.html'), portalShell('SC1302 Ethics', ethicsBreadcrumb() +
-  '<article><h1>SC1302 Ethics</h1><p>What do moral judgments say, what makes an action right, and how do consequences, relationships, and duties shape our reasons?</p>' +
+await writeFile(join(out, 'sc1302', 'index.html'), notebook('SC1302 Ethics', '<article><h1>SC1302 Ethics</h1>' +
   '<nav aria-label="Ethics contents"><h2>Contents</h2><ol>' + ethicsTopics + '</ol></nav>' +
   '<h2>Review prompts</h2><ul><li>How do error theory and non-cognitivism differ on truth and falsity?</li>' +
   '<li>How do concerns about measurement and trust challenge utilitarianism?</li>' +
   '<li>How do the universalizability test and the principle of humanity apply to a proposed action?</li>' +
-  '<li>What makes a threshold hard to justify in non-absolute deontology?</li></ul></article>'));
+  '<li>What makes a threshold hard to justify in non-absolute deontology?</li></ul></article>', sc1302.href));
 
 for (const title of ethicsTitles) {
   const folder = join(out, ethicsUrl(title).slice(1));
@@ -223,6 +225,7 @@ for (const title of ethicsTitles) {
     .replace(/\$\$([^\n]+?)\$\$/g, (_, expression) => '$' + expression + '$');
   const tokens = md.parse(markdown, {});
   const headings = [];
+  const headingLinks = [];
   const used = new Set();
   for (let i = 0; i < tokens.length; i++) {
     if (tokens[i].type !== 'heading_open' || tokens[i].tag === 'h1') continue;
@@ -234,22 +237,35 @@ for (const title of ethicsTitles) {
     used.add(id);
     tokens[i].attrSet('id', id);
     if (tokens[i].tag === 'h2' || tokens[i].tag === 'h3') {
-      headings.push('<li><a href="#' + id + '">' + escape(label.replace(/\*\*/g, '')) + '</a></li>');
+      const title = label.replace(/\*\*/g, '');
+      headings.push([title, id]);
+      headingLinks.push('<li><a href="#' + id + '">' + escape(title) + '</a></li>');
     }
   }
   const html = md.renderer.render(tokens, md.options, {});
-  const contents = headings.length ? '<details class="ethics-contents"><summary>On this page</summary><ul>' + headings.join('') + '</ul></details>' : '';
+  const contents = headings.length ? '<details class="ethics-contents"><summary>On this page</summary><ul>' + headingLinks.join('') + '</ul></details>' : '';
+  otherSearchEntries.push({ title, url: ethicsUrl(title), headings: headings.map(([title, id]) => ({ title, id })), body: source });
   const page = html.replace('</h1>', '</h1>' + contents);
-  await writeFile(join(folder, 'index.html'), portalShell(title + ' · SC1302 Ethics', ethicsBreadcrumb(title) +
-    '<article>' + page + '<p><a href="' + sc1302.href + '">Return to SC1302 contents</a></p></article>', '', true));
+  await writeFile(join(folder, 'index.html'), notebook(title, '<article>' + page + '<p><a href="' + sc1302.href +
+    '">Return to SC1302 contents</a></p></article>', ethicsUrl(title), {math: true, headings}));
 }
 
 await writeFile(join(out, 'index.html'), courseIndex());
-await writeFile(join(out, '404.html'), portalShell('Page not found', '<h1>Page not found</h1><p><a href="/">Return to TAISP Notes courses</a>.</p>'));
-await writeFile(join(out, sc2500.href.slice(1), 'search.json'), JSON.stringify(all.map(note => ({
+await writeFile(join(out, '404.html'), notebook('Page not found', '<h1>Page not found</h1><p><a href="/">Return to Start Here</a>.</p>', '/404.html'));
+const statsSearchEntries = all.map(note => ({
   title: note.label, url: note.url,
   headings: [...note.headings].map(([title, id]) => ({ title, id })),
   body: note.body.replace(/\$\$[\s\S]*?\$\$/g, ' ').replace(/\$[^$\n]*\$/g, ' ').replace(/\[\[([^|\]\n]+\|)?([^\]\n]+)\]\]/g, '$2')
-}))));
+}));
+await writeFile(join(out, sc2500.href.slice(1), 'search.json'), JSON.stringify(statsSearchEntries));
+otherSearchEntries.push({
+  title: 'Probability Lab', url: labHref, body: 'Bayes diagnostic testing prevalence binomial normal approximation posterior updating',
+  headings: [
+    {title: 'Base rates', id: 'base-rates'},
+    {title: 'Binomial to normal', id: 'binomial-clt'},
+    {title: 'Normal–normal updating', id: 'posterior'}
+  ]
+}, {title: 'SC1302 Ethics', url: sc1302.href, body: 'Ethics contents and review prompts', headings: []});
+await writeFile(join(out, 'search-index.json'), JSON.stringify([...statsSearchEntries, ...otherSearchEntries]));
 console.log('Built ' + notes.size + ' pages and rendered ' + equations.inline + ' inline and ' + equations.display + ' display equations.');
 

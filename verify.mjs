@@ -51,8 +51,8 @@ assert.equal(docs.get(join(root, 'sc2500', 'index.html')).querySelector('.breadc
 assert.ok(docs.get(join(root, 'sc2500', 'labs', 'index.html')));
 assert.equal(diagrams.size, 25);
 assert.ok(math > 100);
-const index = JSON.parse(await readFile(join(root, 'sc2500', 'search.json'), 'utf8'));
-assert.equal(index.length, 41);
+const index = JSON.parse(await readFile(join(root, 'search-index.json'), 'utf8'));
+assert.equal(index.length, 47);
 for (const note of index) {
   const document = docs.get(join(root, note.url, 'index.html'));
   assert.ok(document, note.url);

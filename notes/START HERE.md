@@ -1,6 +1,5 @@
 # SC2500: Probability and Statistical Inference
 
-Start with the question you need to answer. Follow the lessons in order for a first pass, or jump straight to a concept and use the links at the bottom to review the ideas it depends on.
 
 ## Lecture sequence
 
@@ -20,8 +19,8 @@ Start with the question you need to answer. Follow the lessons in order for a fi
 - **From a model to an estimate:** [[SC2500 notes/Estimators, bias, and consistency|Estimators, bias, and consistency]] → [[Maximum likelihood estimation]] → [[KL divergence and the population objective]]. For an efficiency question, go to [[Squared error and the Cramér–Rao bound]].
 - **From data to a prediction:** [[Normal–normal updating]] → [[Posterior predictive distributions]] for a probabilistic prediction; [[Bayes classification and naive Bayes]] → [[Loss, risk, and generalization]] for a label and its performance.
 
-Try the [Probability Lab](/sc2500/labs/) after reading a worked example. Change one input at a time and predict which part of the calculation will respond.
+- [Probability Lab](/sc2500/labs/)
 
 ## How to study a note
 
-Read the guiding question before looking at the equations. Work through the displayed derivation line by line, then cover the answer to the example and try it yourself. Use **Connect this to** or Obsidian’s local graph to move between related topics. All formulas and figures are in this folder; no plugins or internet connection are needed.
+Use the examples to check the derivations. Related notes are linked at the end of each topic.

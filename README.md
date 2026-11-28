@@ -6,5 +6,5 @@ Run `npm ci`, `npm run build`, and `npm run check` for a clean build and link ve
 
 The interactive Probability Lab lives at /sc2500/labs/. Workers redirects preserve earlier lesson and lab links.
 
-The static asset directory is `dist`. The proposed Worker name is `sc2500-notes`. Before any deployment, confirm the account, check whether that Worker already exists, and confirm the intended audience and access controls. A default Workers URL can be publicly reachable.
+The static asset directory is `dist`. The existing public Worker is `taisp-notes`. Before any deployment, confirm the account, check whether that Worker already exists, and confirm the intended audience and access controls. A default Workers URL can be publicly reachable.
 

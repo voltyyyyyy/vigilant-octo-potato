@@ -4,6 +4,7 @@ const navigation = document.querySelector('#sidebar nav');
 const toggle = document.querySelector('#nav-toggle');
 const sidebar = document.querySelector('#sidebar');
 let index;
+document.documentElement.classList.add('js');
 
 toggle.addEventListener('click', () => {
   const visible = sidebar.classList.toggle('open');
@@ -29,7 +30,7 @@ search.addEventListener('input', async () => {
   status.textContent = 'Searching…';
   results.append(status);
   try {
-    index ??= fetch('/sc2500/search.json').then(response => {
+    index ??= fetch('/search-index.json').then(response => {
       if (!response.ok) throw new Error('Search index unavailable');
       return response.json();
     }).catch(error => { index = undefined; throw error; });
